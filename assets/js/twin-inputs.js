@@ -1,11 +1,11 @@
 import { initJoystick } from './joystick.js';
-import { HandTracker } from '../../practica-5-1-cv-iot/js/hand-tracker.js';
-import { getGestureCandidate, getHandSide } from '../../practica-5-1-cv-iot/js/gesture-engine.js';
-import { orientationCandidate, relativeOrientation } from '../../practica-5-2-sensores-iot/js/orientation-engine.js';
-import { createAudioManager } from '../../voz-iot/frontend/js/audio-manager.js';
-import { interpretClip } from '../../voz-iot/frontend/js/ai-client.js';
-import { isProposal } from '../../voz-iot/frontend/js/command-controller.js';
-import { CONFIG as voiceConfig } from '../../voz-iot/frontend/js/config.js';
+import { HandTracker } from './twin-adapters/gestos/hand-tracker.js';
+import { getGestureCandidate, getHandSide } from './twin-adapters/gestos/gesture-engine.js';
+import { orientationCandidate, relativeOrientation } from './twin-adapters/orientacion/orientation-engine.js';
+import { createAudioManager } from './twin-adapters/voz/audio-manager.js';
+import { interpretClip } from './twin-adapters/voz/ai-client.js';
+import { isProposal } from './twin-adapters/voz/command-controller.js';
+import { CONFIG as voiceConfig } from './twin-adapters/voz/config.js';
 
 export const localMotions = Object.freeze({
   1: 'forward', 2: 'reverse', 5: 'lift', 6: 'lower', 9: 'stop',

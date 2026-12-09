@@ -1,0 +1,33 @@
+export const CONFIG = Object.freeze({
+  mediapipe: Object.freeze({
+    version: "1.2.3",
+    wasmRoot: "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm",
+    modelUrl: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+    numHands: 2,
+    maxInferenceFps: 24,
+  }),
+  vehicleId: 1,
+  cameraInputMirrored: true,
+  gestures: Object.freeze({
+    stableMs: 500,
+    trackingLossMs: 200,
+    calibrationSamples: 16,
+    maxCalibrationFrames: 80,
+    thumbDirectionRatio: 0.28,
+    fingerExtensionRatio: 1.13,
+    thumbExtensionRatio: 1.08,
+  }),
+  commands: Object.freeze({
+    ADVANCE: 1,
+    REVERSE: 2,
+    RAISE_FORKS: 5,
+    LOWER_FORKS: 6,
+    LIGHTS: 8,
+    STOP: 9,
+    ADVANCE_LEFT: 13,
+    ADVANCE_RIGHT: 14,
+    REVERSE_LEFT: 15,
+    REVERSE_RIGHT: 16,
+  }),
+  mirrorPreview: true,
+});
