@@ -1,5 +1,108 @@
 # Plataforma Comercial IoT · Control, Monitoreo y Administración (4.3)
 
+## Gemelo digital del montacargas
+
+El gemelo digital de CONTROL representa el montacargas con ID `1`. `assets/js/config.js` configura HTTPS en `vehiculo-iot-ingrid.duckdns.org` y WSS en `/ws/vehicles/1`.
+
+### Contratos de control observados en el código local
+
+| Método y ruta | Entrada observada | Uso en el gemelo |
+| --- | --- | --- |
+| `GET /health`, `GET /health/database` | Sin cuerpo | Diagnósticos separados de API y RDS. |
+| `GET /vehicles/{vehicle_id}/commands` | ID de vehículo en ruta | Obtener el catálogo activo y resolver el ID y código reales de `DETENER`. |
+| `GET /vehicles/{vehicle_id}/state` | ID de vehículo en ruta | Consultar el último estado al reconectar. |
+| `GET /vehicles/{vehicle_id}/history` | ID de vehículo en ruta | Consultar registros recientes. |
+| `POST /vehicles/{vehicle_id}/movements` | `{"command_id": <entero positivo>}` | La copia local registra estado e historial y publica `movement` después del commit. |
+| `POST /vehicles/{vehicle_id}/demos/{demo_id}/run` | IDs en ruta, sin cuerpo | La copia local emite eventos WSS y actualiza el estado. La simulación DEMO del gemelo debe ejecutarse localmente. |
+| WSS `/ws/vehicles/{vehicle_id}` | ID en ruta y comprobación de origen en la copia local | Recibir `initial_state` y eventos de la unidad seleccionada. La autorización del canal desplegado queda por verificar. |
+
+El cliente `assets/js/api.js` adjunta un token Bearer de la sesión cuando existe. El OpenAPI desplegado declara `/control-state` y no declara seguridad para `POST /vehicles/{vehicle_id}/movements`. La autorización efectiva debe verificarse con la unidad identificada y el equipo desconectado, incluido el canal WSS.
+
+Swagger, GitHub Pages, `/health` y `/health/database` respondieron por HTTPS. Los dos diagnósticos indicaron `available`. El catálogo publicado de la unidad `1` contiene 16 comandos activos, entre ellos `DETENER` (`id_comando: 9`, `codigo: 9`), `SUBIR_HORQUILLAS` (`5`, `5`) y `BAJAR_HORQUILLAS` (`6`, `6`).
+
+<details>
+<summary>Inventario de las 48 operaciones REST declaradas en el despliegue 4.3.0</summary>
+
+Los tipos de cuerpo remiten a `components.schemas` en el [OpenAPI desplegado](https://vehiculo-iot-ingrid.duckdns.org/openapi.json). La columna de autenticación refleja la declaración OpenAPI. Falta identificar el subconjunto de 21 operaciones citado por la consigna.
+
+| Método | Ruta | Esquema JSON | Autenticación declarada |
+| --- | --- | --- | --- |
+| GET | `/health` | Sin cuerpo declarado | Sin declarar |
+| GET | `/health/database` | Sin cuerpo declarado | Sin declarar |
+| GET | `/health/debug` | Sin cuerpo declarado | Sin declarar |
+| POST | `/auth/login` | `LoginRequest` | Sin declarar |
+| POST | `/auth/logout` | Sin cuerpo declarado | Bearer |
+| GET | `/auth/me` | Sin cuerpo declarado | Bearer |
+| GET | `/models` | Sin cuerpo declarado | Sin declarar |
+| POST | `/models` | `ModelCreate` | Bearer |
+| GET | `/models/{model_id}` | Sin cuerpo declarado | Sin declarar |
+| PUT | `/models/{model_id}` | `ModelUpdate` | Bearer |
+| GET | `/models/{model_id}/capabilities` | Sin cuerpo declarado | Sin declarar |
+| GET | `/admin/units` | Sin cuerpo declarado | Bearer |
+| POST | `/admin/units` | `UnitCreate` | Bearer |
+| PUT | `/admin/units/{vehicle_id}/assignment` | `UnitAssignment` | Bearer |
+| PUT | `/admin/units/{vehicle_id}/support` | `UnitSupportToggle` | Bearer |
+| GET | `/admin/clients` | Sin cuerpo declarado | Bearer |
+| POST | `/admin/clients` | `ClientCreate` | Bearer |
+| PUT | `/admin/clients/{client_id}` | `ClientUpdate` | Bearer |
+| GET | `/user/vehicles` | Sin cuerpo declarado | Bearer |
+| GET | `/guest/catalog` | Sin cuerpo declarado | Sin declarar |
+| POST | `/guest/sessions` | `GuestSessionRequest` | Sin declarar |
+| GET | `/guest/sessions/{token}/status` | Sin cuerpo declarado | Sin declarar |
+| POST | `/guest/sessions/{token}/release` | Sin cuerpo declarado | Sin declarar |
+| GET | `/admin/audit-logs` | Sin cuerpo declarado | Bearer |
+| GET | `/vehicles` | Sin cuerpo declarado | Sin declarar |
+| POST | `/vehicles` | `VehicleCreate` | Sin declarar |
+| GET | `/vehicles/{vehicle_id}` | Sin cuerpo declarado | Sin declarar |
+| POST | `/vehicles/{vehicle_id}` | Sin cuerpo declarado | Sin declarar |
+| POST | `/vehicles/{vehicle_id}/update` | `VehicleUpdate` | Sin declarar |
+| GET | `/vehicles/{vehicle_id}/commands` | Sin cuerpo declarado | Sin declarar |
+| POST | `/vehicles/{vehicle_id}/commands` | `CommandCreate` | Sin declarar |
+| POST | `/vehicles/{vehicle_id}/commands/{command_id}/update` | `CommandUpdate` | Bearer |
+| POST | `/vehicles/{vehicle_id}/commands/{command_id}/enabled` | `CommandEnabled` | Bearer |
+| POST | `/vehicles/{vehicle_id}/commands/{command_id}` | Sin cuerpo declarado | Sin declarar |
+| GET | `/vehicles/{vehicle_id}/state` | Sin cuerpo declarado | Sin declarar |
+| GET | `/vehicles/{vehicle_id}/history` | Sin cuerpo declarado | Sin declarar |
+| POST | `/vehicles/{vehicle_id}/movements` | `MovementRequest` | Sin declarar |
+| POST | `/vehicles/{vehicle_id}/control-state` | `ControlStateRequest` | Sin declarar |
+| POST | `/vehicles/{vehicle_id}/demos/{demo_id}/run` | Sin cuerpo declarado | Sin declarar |
+| GET | `/vehicles/{vehicle_id}/demos` | Sin cuerpo declarado | Sin declarar |
+| POST | `/vehicles/{vehicle_id}/demos` | `DemoCreate` | Sin declarar |
+| POST | `/vehicles/{vehicle_id}/demos/{demo_id}/update` | `DemoUpdate` | Sin declarar |
+| POST | `/vehicles/{vehicle_id}/demos/{demo_id}` | Sin cuerpo declarado | Sin declarar |
+| GET | `/vehicles/{vehicle_id}/demos/{demo_id}/movements` | Sin cuerpo declarado | Sin declarar |
+| POST | `/vehicles/{vehicle_id}/demos/{demo_id}/movements` | `DemoMovementCreate` | Sin declarar |
+| POST | `/vehicles/{vehicle_id}/demos/{demo_id}/movements/{movement_id}/update` | `DemoMovementUpdate` | Sin declarar |
+| POST | `/vehicles/{vehicle_id}/demos/{demo_id}/movements/{movement_id}` | Sin cuerpo declarado | Sin declarar |
+| GET | `/ws/info` | Sin cuerpo declarado | Sin declarar |
+
+</details>
+
+En el backend local, `movement` de origen `MANUAL` contiene `id_vehiculo`, `id_comando`, `codigo`, `comando`, `conectado` y `timestamp`. Acredita el registro de un comando en el servidor. El mensaje carece de duración, confirmación física y ángulos medidos. Los eventos `movement` de origen `DEMO` sí incluyen `duracion_ms` y `pausa_ms`. El `initial_state` de la reconexión debe tratarse como una consulta de estado y nunca reproducirse como una orden.
+
+### Referencias físicas pendientes
+
+La [ficha comercial](https://articulo.mercadolibre.com.mx/MLM-4084893918-164-carretilla-elevadora-rc-de-aleacion-10-canales-_JM) identifica el modelo como montacargas RC de aleación a escala nominal 1:64, de 10 canales. Para reproducir la unidad IoT se requieren fotografías a escala y medidas del equipo adquirido, incluidos sus accesorios y modificaciones. Registrar longitudes en metros y calcular el error como `100 × |virtual − físico| / físico`.
+
+`assets/js/twin-model.js` construye el modelo preliminar en Three.js. Usa las referencias aportadas para reproducir la carrocería amarilla, el protector superior plateado, el mástil negro y el carro metálico. La raíz establece metros, Y hacia arriba y +Z hacia el frente. El chasis contiene las ruedas independientes, la cabina y el mástil. El carro se desliza verticalmente y lleva las horquillas como hijas. `setForkHeight(metros)` admite un desplazamiento visual de 0 a 0.018 m desde la pose inicial. Ese recorrido es provisional. La posición de los ejes, la dirección, las cotas parciales y las modificaciones IoT quedan por verificar con el equipo físico.
+
+| Elemento | Medida física (m) | Medida virtual (m) | Error relativo (%) |
+| --- | --- | --- | --- |
+| Longitud, ancho y altura totales | Pendiente. Ficha comercial: 0.118 × 0.038 × 0.065 | 0.118 × 0.038 × 0.065 en reposo | Pendiente |
+| Diámetro de ruedas, distancia entre ejes y ancho de vía | Pendiente | Pendiente | Pendiente |
+| Cabina, mástil, longitud y separación de horquillas | Pendiente | Pendiente | Pendiente |
+| Altura mínima y máxima de las horquillas respecto al suelo | Pendiente | Pendiente | Pendiente |
+
+Validar primero geometría, pivotes, ejes, pose inicial y límites con la unidad física. Las comprobaciones de movimiento y STOP con cliente WSS independiente quedan pendientes de confirmar que el hardware se encuentra desconectado. Para las pruebas físicas posteriores se requieren autorización docente, parada local y watchdog verificado.
+
+### DEMO y diagnóstico de la unidad 1
+
+Abre **Gemelo digital · Unidad 1** desde CONTROL. DEMO inicia con joystick y permite seleccionar gestos, giroscopio o voz. Cambiar de entrada cancela la maniobra y exige activar los sensores de la entrada nueva. La voz requiere el servicio `voz-iot` y confirmación explícita; el proveedor configurado es Groq. Los archivos reutilizados de `practica-5-1-cv-iot`, `practica-5-2-sensores-iot` y `voz-iot/frontend/js` deben estar presentes en cualquier publicación del visor.
+
+El diagnóstico del visor consulta REST en modo lectura y abre WSS para la unidad `1`. Suspende las entradas DEMO mientras escucha el canal. Solo proyecta eventos vigentes de comandos activos con duración explícita y respeta el límite local y DETENER. La pose se considera estimada. Al perder el canal se para la animación y hay que conectar manualmente. El `initial_state` y los registros manuales sin duración sirven como información de estado, sin iniciar animaciones. El visor carece de un control para enviar órdenes físicas.
+
+La comprobación externa obtuvo HTTP 200 para salud, RDS, catálogo y estado. Un cliente WSS independiente recibió `initial_state` sin transmitir mensajes. Siguen pendientes las pruebas con hardware confirmado como desconectado, el contraste de cada movimiento y STOP con eventos reales y la verificación de voz con el servicio configurado, cámara y giroscopio en sus dispositivos.
+
 Aplicación web integral multiusuario para la gestión comercial, operación, telemetría y demostración de vehículos IoT conectados a Amazon Web Services (AWS EC2 y Amazon RDS MySQL).
 
 **Desarrollado por:** Ingrid Hernández Gómez · 2026  

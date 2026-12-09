@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montacargas · Unidad 1</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; overflow: hidden; }
+  body { background: radial-gradient(ellipse at top left, #282b29, #111616 70%); color: #f5f2e9; font: 15px/1.25 system-ui, sans-serif; }
+  main { width: min(100%, 1480px); height: 100vh; height: 100dvh; margin: auto; padding: clamp(10px, 2.6vw, 32px); display: grid; grid-template-rows: auto minmax(0, 1fr); gap: clamp(8px, 1.6vw, 20px); }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  h1 { margin: 0; font-size: clamp(27px, 4vw, 52px); letter-spacing: -.065em; line-height: 1; }
+  h2 { font-size: 12px; font-weight: 650; margin: 0 0 7px; color: #f0ebe0; }
+  p { color: #bfc6bc; margin: 0; }
+  header p { margin-top: 5px; font-size: 12px; }
+  .mode { border: 1px solid #846c38; background: #30291d; border-radius: 20px; color: #ffcf67; padding: 6px 10px; font-size: 12px; white-space: nowrap; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(232px, 295px); gap: clamp(8px, 1.5vw, 18px); min-height: 0; }
+  .studio { position: relative; min-width: 0; min-height: 0; }
+  #view { height: 100%; overflow: hidden; border-radius: 16px; box-shadow: inset 0 0 0 1px #5c6460; background: #292e2d; }
+  canvas { display: block; touch-action: none; }
+  .toolbar { position: absolute; top: 9px; right: 9px; }
+  .toolbar button { background: #1e2523; }
+  .view-hint { position: absolute; bottom: 9px; left: 9px; padding: 5px 8px; border-radius: 6px; background: #191e1de6; font-size: 11px; pointer-events: none; }
+  .panel { align-self: start; min-width: 0; border: 1px solid #3f453e; border-radius: 16px; padding: 14px; background: #202623; display: grid; gap: 13px; }
+  .drive, .pair { display: grid; gap: 5px; }
+  .drive { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .driving { display: flex; align-items: center; gap: 5px; }
+  .driving .drive { flex: 1; min-width: 0; }
+  .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .accessories { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+  .accessory { color: #ecd099; font-size: 11px; }
+  .source { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 12px; }
+  select { background: #303932; color: inherit; border: 1px solid #526054; border-radius: 6px; padding: 4px; }
+  .joy-base { position: relative; width: 62px; height: 62px; border-radius: 50%; border: 1px solid #a88c50; touch-action: none; background: #171c19; }
+  #twin-knob { position: absolute; top: 50%; left: 50%; width: 20px; height: 20px; border-radius: 50%; background: #ffcf67; transform: translate(-50%, -50%); pointer-events: none; }
+  #twin-video { position: absolute; bottom: 8px; right: 8px; width: min(26%, 150px); border-radius: 8px; transform: scaleX(-1); }
+  .diagnostics { position: absolute; z-index: 2; top: 9px; left: 9px; max-width: calc(100% - 18px); background: #191e1df2; border-radius: 8px; padding: 6px 8px; font-size: 11px; }
+  .diagnostics summary { cursor: pointer; }
+  .diagnostics p { margin: 4px 0; }
+  .height { display: block; margin-top: 5px; color: #c3c9c0; font-size: 11px; }
+  output { color: #ffcf67; font-variant-numeric: tabular-nums; }
+  button { color: #f8f4e8; background: #303932; border: 1px solid #526054; border-radius: 8px; min-height: 40px; padding: 4px 7px; font: inherit; font-size: 12px; cursor: pointer; }
+  button:hover { border-color: #ffbe24; color: #ffd26d; }
+  button:active { background: #594a29; }
+  button:focus-visible { outline: 2px solid #ffbe24; outline-offset: -3px; }
+  button:disabled { opacity: .5; cursor: default; }
+  .drive button { font-size: 21px; }
+  #stop { background: #853832; border-color: #cb7167; font-weight: 700; }
+  #activity { min-height: 1.25em; font-size: 11px; }
+  #status { margin: 12px; }
+  @media (max-width: 680px) and (orientation: portrait) {
+    .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+    .panel { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 9px; }
+    .actions, .feedback, .source { grid-column: 1 / -1; }
+    .feedback { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; }
+    .joy-base { width: 48px; height: 48px; flex-shrink: 0; }
+    .drive button { padding-inline: 2px; }
+  }
+  @media (max-height: 500px) {
+    main { padding: 7px; gap: 6px; }
+    h1 { font-size: 23px; }
+    header p { margin-top: 2px; font-size: 11px; }
+    .panel { padding: 7px; gap: 6px; }
+    h2 { margin-bottom: 3px; }
+    button { min-height: 32px; }
+    .drive button { font-size: 17px; }
+    .view-hint { display: none; }
+  }
+</style>
+<script type="importmap">
+  {"imports":{"three":"./assets/vendor/three/three.module.min.js","@mediapipe/tasks-vision":"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/+esm"}}
+</script>
+<main>
+  <header><div><h1>Montacargas</h1><p>Unidad 1 · <a href="./index.html" style="color:inherit">Volver a CONTROL</a></p></div><span class="mode">DEMO local</span></header>
+  <div class="layout">
+    <section class="studio" aria-label="Visor del montacargas">
+      <div id="view" aria-label="Vista tridimensional interactiva del montacargas"><p id="status" role="status">Cargando modelo…</p></div>
+      <div class="toolbar"><button id="reset" type="button" disabled>Restablecer cámara</button></div>
+      <video id="twin-video" playsinline muted hidden></video>
+      <details class="diagnostics"><summary>Diagnóstico REST / WSS</summary>
+        <button id="twin-connect" type="button">Consultar en modo lectura</button>
+        <button id="twin-disconnect" type="button" disabled>Desconectar</button>
+        <p id="twin-network" role="status">API, WSS y RDS sin verificar.</p><p id="twin-event"></p>
+      </details>
+      <p class="view-hint">Arrastra para girar · Pellizca o usa la rueda para acercarte</p>
+    </section>
+    <section class="panel" aria-label="Controles de simulación">
+      <div class="source"><label for="twin-source">Entrada</label><select id="twin-source" disabled><option value="joystick">Joystick</option><option value="gesture">Gestos</option><option value="gyro">Giroscopio</option><option value="voice">Voz</option></select><button id="twin-enable" type="button" hidden>Activar</button><button id="twin-confirm" type="button" hidden>Confirmar voz</button></div>
+      <div><h2>Conducción</h2>
+      <div class="driving">
+      <div id="twin-stick" class="joy-base" tabindex="0" aria-label="Joystick de avance y retroceso"><span id="twin-knob"></span></div>
+      <div class="drive">
+        <button data-motion="forwardLeft" aria-label="Avanzar a la izquierda" disabled>↖</button>
+        <button data-motion="forward" aria-label="Avanzar" disabled>↑</button>
+        <button data-motion="forwardRight" aria-label="Avanzar a la derecha" disabled>↗</button>
+        <button data-motion="reverseLeft" aria-label="Retroceder a la izquierda" disabled>↙</button>
+        <button data-motion="reverse" aria-label="Retroceder" disabled>↓</button>
+        <button data-motion="reverseRight" aria-label="Retroceder a la derecha" disabled>↘</button>
+      </div></div></div>
+      <div><h2>Horquillas</h2>
+      <div class="pair"><button data-motion="lift" disabled>↑ Subir</button><button data-motion="lower" disabled>↓ Bajar</button></div>
+      <span class="height">Elevación simulada <output id="height">0 mm</output></span></div>
+      <div class="pair actions"><button id="stop" disabled>DETENER</button><button id="reset-car" disabled>Restablecer carro</button></div>
+      <div class="feedback"><div class="accessories"><span class="accessory" id="lights">Luces encendidas</span><span class="accessory" id="sound">Sonido al interactuar</span></div><p id="activity" role="status">En espera</p></div>
+    </section>
+  </div>
+</main>
+<script type="module">
+  import { bindPreviewControls } from './assets/js/twin-preview-controls.js';
+  import { bindTwinDiagnostics } from './assets/js/twin-sync.js';
+
+  const view = document.getElementById('view');
+  const status = document.getElementById('status');
+  try {
+    const [THREE, { OrbitControls }, { createForkliftModel, previewForkTravel }] = await Promise.all([
+      import('three'),
+      import('./assets/vendor/three/OrbitControls.js'),
+      import('./assets/js/twin-model.js'),
+    ]);
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x343c3d);
+    scene.fog = new THREE.FogExp2(0x343c3d, 2.3);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.001, 5);
+    camera.position.set(0.14, 0.104, 0.16);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 0.028, 0.01);
+    controls.minDistance = 0.075;
+    controls.maxDistance = 0.46;
+    controls.maxPolarAngle = Math.PI / 2 - 0.025;
+    controls.update();
+    controls.saveState();
+
+    scene.add(new THREE.HemisphereLight(0xe4efff, 0x879d90, 2.4));
+    const key = new THREE.DirectionalLight(0xfff2d8, 3);
+    key.position.set(0.12, 0.25, 0.11);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    Object.assign(key.shadow.camera, { left: -0.13, right: 0.13, top: 0.13, bottom: -0.13, near: 0.02, far: 0.8 });
+    key.shadow.normalBias = 0.0003;
+    scene.add(key);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(100, 100), new THREE.MeshStandardMaterial({ color: 0x636963, roughness: 0.9 }));
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+    const grid = new THREE.GridHelper(3, 120, 0x4c5451, 0x4c5451);
+    grid.position.y = 0.00005;
+    grid.material.transparent = true;
+    grid.material.opacity = 0.42;
+    scene.add(grid);
+
+    const marks = new THREE.Group();
+    scene.add(marks);
+    const lane = new THREE.MeshStandardMaterial({ color: 0xdabd62, roughness: 0.88 });
+    const ticks = new THREE.MeshStandardMaterial({ color: 0xe3e9dc, roughness: 0.88 });
+    function floorMark(width, length, x, z, material) {
+      const mark = new THREE.Mesh(new THREE.PlaneGeometry(width, length), material);
+      mark.rotation.x = -Math.PI / 2;
+      mark.position.set(x, 0.0002, z);
+      mark.receiveShadow = true;
+      marks.add(mark);
+    }
+    for (const side of [-1, 1]) {
+      floorMark(0.003, 1.5, side * 0.095, 0, lane);
+      for (let step = -14; step <= 14; step += 1) {
+        floorMark(step % 5 === 0 ? 0.025 : 0.014, 0.002, side * 0.112, step * 0.05, ticks);
+      }
+    }
+    for (const z of [-0.15, 0.15]) {
+      for (let step = -2; step <= 2; step += 1) floorMark(0.019, 0.003, step * 0.033, z, ticks);
+    }
+    const model = createForkliftModel(THREE);
+    scene.add(model.root);
+    view.replaceChildren(renderer.domElement);
+
+    const render = () => renderer.render(scene, camera);
+    controls.addEventListener('change', render);
+    new ResizeObserver(() => {
+      if (!view.clientWidth || !view.clientHeight) return;
+      camera.aspect = view.clientWidth / view.clientHeight;
+      camera.zoom = Math.min(1, camera.aspect / 0.8);
+      camera.updateProjectionMatrix();
+      renderer.setSize(view.clientWidth, view.clientHeight);
+      render();
+    }).observe(view);
+    const twin = bindPreviewControls({ THREE, model, travel: previewForkTravel, render, camera, orbit: controls });
+    bindTwinDiagnostics(twin);
+    const reset = document.getElementById('reset');
+    reset.disabled = false;
+    reset.addEventListener('click', () => {
+      controls.reset();
+      camera.position.add(model.root.position);
+      controls.target.add(model.root.position);
+      controls.update();
+    });
+  } catch (error) {
+    status.textContent = 'No se pudo abrir la vista 3D. Recarga la página y comprueba que el navegador permita WebGL.';
+    console.error(error);
+  }
+</script>
+</html>
