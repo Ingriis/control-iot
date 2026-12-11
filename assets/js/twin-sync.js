@@ -1,7 +1,7 @@
 import { createApi } from './api.js';
 import { loadConfig } from './config.js';
 import { VehicleSocket } from './websocket.js';
-import { bindTwinRestControl } from './twin-rest-control.js?v=direct';
+import { bindTwinRestControl } from './twin-rest-control.js?v=estimate';
 
 export function createTwinEventFilter(vehicle, commands, connectedAt = Date.now()) {
   const catalog = new Map(commands.filter(command => Number(command.activo) === 1)
@@ -34,7 +34,7 @@ export function bindTwinDiagnostics(twin) {
   const eventLabel = document.getElementById('twin-event');
   const config = loadConfig();
   const api = createApi(config);
-  const control = bindTwinRestControl(api);
+  const control = bindTwinRestControl(api, twin);
   let socket;
   let session = 0;
 
@@ -88,6 +88,7 @@ export function bindTwinDiagnostics(twin) {
       return;
     }
     const stop = commands.value.find(command => command.nombre === 'DETENER' && Number(command.activo) === 1);
+    const names = new Map(commands.value.map(command => [Number(command.id_comando), command.nombre]));
     control.configure(commands.value, permission.value === true);
     eventLabel.textContent = `Catálogo: ${commands.value.length} · DETENER: ${stop?.codigo ?? 'sin verificar'} · Pose física sin verificar.`;
     let validate;
@@ -108,8 +109,8 @@ export function bindTwinDiagnostics(twin) {
       if (!event) return;
       requestAnimationFrame(() => {
         if (current !== session) return;
-        const applied = twin.applyEvent(event);
-        eventLabel.textContent = `Registro WSS: ${event.comando || event.codigo} · ${Math.round(performance.now() - received)} ms hasta procesar · ${applied ? 'Animación estimada' : 'Sin animación válida'} · Pose física sin verificar.`;
+        const applied = twin.applyEvent(event, names.get(Number(event.id_comando)));
+        eventLabel.textContent = `Registro WSS: ${event.comando || event.codigo} · ${Math.round(performance.now() - received)} ms hasta procesar · ${applied ? 'Evento visualizado' : 'Registro sin duración de movimiento'} · Pose física sin verificar.`;
       });
     });
     socket.start();

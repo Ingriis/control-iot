@@ -10,7 +10,7 @@ const directions = {
 const forks = new Set(['SUBIR_HORQUILLAS', 'BAJAR_HORQUILLAS']);
 const lease = 650;
 
-export function createTwinRestControl(api, onChange) {
+export function createTwinRestControl(api, onChange, preview = {}) {
   let catalog = new Map();
   let authorized = false;
   let ready = false;
@@ -37,6 +37,7 @@ export function createTwinRestControl(api, onChange) {
     const active = movement;
     movement = undefined;
     if (!active && !emergency) { update(); return; }
+    preview.stop?.();
     const stopId = catalog.get('DETENER');
     if (!authorized || !stopId) { update('Parada sin confirmar. Usa la parada física.'); return; }
 
@@ -69,7 +70,10 @@ export function createTwinRestControl(api, onChange) {
       await pending;
       if (!stopping) {
         update(`${name.replaceAll('_', ' ')} aceptado por REST.`);
-        if (movement) timer = setTimeout(() => stop(), lease);
+        if (movement) {
+          timer = setTimeout(() => stop(), lease);
+          preview.applyAcceptedMotion?.(movement, lease);
+        }
       }
       return true;
     } catch {
@@ -102,7 +106,7 @@ export function createTwinRestControl(api, onChange) {
   };
 }
 
-export function bindTwinRestControl(api) {
+export function bindTwinRestControl(api, preview) {
   const emergency = document.getElementById('twin-stop');
   const feedback = document.getElementById('twin-command');
   const buttons = [...document.querySelectorAll('[data-command]')];
@@ -120,7 +124,7 @@ export function bindTwinRestControl(api) {
     emergency.disabled = !authorized || !canSend('DETENER');
     for (const button of buttons) button.disabled = !ready || busy || !canSend(button.dataset.command);
     if (message) feedback.textContent = message;
-  });
+  }, preview);
 
   function keyboardDirection() {
     if (keys.has('up') === keys.has('down')) return null;

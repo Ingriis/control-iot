@@ -1,14 +1,12 @@
-import { localMotions } from './twin-inputs.js';
-
 const motions = {
-  forward: [1, 0, 0, 'Avanzando'],
-  reverse: [-1, 0, 0, 'Retrocediendo'],
-  forwardLeft: [1, 1, 0, 'Avanzando a la izquierda'],
-  forwardRight: [1, -1, 0, 'Avanzando a la derecha'],
-  reverseLeft: [-1, 1, 0, 'Retrocediendo a la izquierda'],
-  reverseRight: [-1, -1, 0, 'Retrocediendo a la derecha'],
-  lift: [0, 0, 1, 'Subiendo las horquillas'],
-  lower: [0, 0, -1, 'Bajando las horquillas'],
+  AVANZAR: [1, 0, 0, 'Avanzando'],
+  RETROCEDER: [-1, 0, 0, 'Retrocediendo'],
+  AVANZAR_IZQUIERDA: [1, 1, 0, 'Avanzando a la izquierda'],
+  AVANZAR_DERECHA: [1, -1, 0, 'Avanzando a la derecha'],
+  RETROCEDER_IZQUIERDA: [-1, 1, 0, 'Retrocediendo a la izquierda'],
+  RETROCEDER_DERECHA: [-1, -1, 0, 'Retrocediendo a la derecha'],
+  SUBIR_HORQUILLAS: [0, 0, 1, 'Subiendo las horquillas'],
+  BAJAR_HORQUILLAS: [0, 0, -1, 'Bajando las horquillas'],
 };
 const liftSpeed = 17; // Milímetros por segundo en la vista preliminar.
 
@@ -23,6 +21,7 @@ export function bindPreviewControls({ THREE, model, travel, render, camera, orbi
   const cameraDelta = new THREE.Vector3();
   let forkHeight = 0;
   let frame = 0;
+  let activeName;
 
   function setHeight(value) {
     forkHeight = THREE.MathUtils.clamp(value, 0, travel);
@@ -30,22 +29,26 @@ export function bindPreviewControls({ THREE, model, travel, render, camera, orbi
     height.value = `${Math.round(forkHeight)} mm`;
   }
 
-  function stop(message = 'Detenido') {
+  function stop(message = 'Animación detenida') {
     cancelAnimationFrame(frame);
     frame = 0;
+    activeName = undefined;
     activity.textContent = message;
   }
 
-  function move([drive, turn, lift, label], duration) {
+  function move(name, duration, source) {
+    if (activeName === name) return;
+    const [drive, turn, lift, label] = motions[name];
     const target = lift > 0 ? travel : 0;
     const limitLabel = lift > 0 ? 'Altura máxima' : 'Altura mínima';
     if (lift && forkHeight === target) {
       stop(limitLabel);
       return;
     }
-    stop(label);
+    stop(`${label} · estimado por ${source}`);
+    activeName = name;
     let previous = performance.now();
-    const deadline = previous + (duration ?? (lift ? Infinity : 420));
+    const deadline = previous + duration;
 
     function step(now) {
       const elapsed = Math.min(now, deadline) - previous;
@@ -79,13 +82,15 @@ export function bindPreviewControls({ THREE, model, travel, render, camera, orbi
 
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
   return {
-    applyEvent(event) {
-      const name = localMotions[event.id_comando];
-      if (name === 'stop') { stop(); render(); return true; }
-      if (!motions[name] || !Number.isInteger(event.duracion_ms) || event.duracion_ms <= 0 || event.duracion_ms > 10000) return false;
+    applyAcceptedMotion(name, duration) {
+      if (Object.hasOwn(motions, name)) move(name, duration, 'REST');
+    },
+    applyEvent(event, name) {
+      if (name === 'DETENER') { stop(); render(); return true; }
+      if (!Object.hasOwn(motions, name) || !Number.isInteger(event.duracion_ms) || event.duracion_ms <= 0 || event.duracion_ms > 10000) return false;
       const remaining = event.duracion_ms - Math.max(0, Date.now() - Date.parse(event.timestamp));
       if (remaining <= 0) return false;
-      move(motions[name], remaining);
+      move(name, remaining, 'WSS');
       return true;
     },
     stop,
