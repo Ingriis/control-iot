@@ -44,3 +44,57 @@
   background: linear-gradient(180deg, #174554, #10293a);
   color: var(--control-cyan);
 }
+
+.control-sensor-topbar {
+  border-bottom: 1px solid var(--control-line);
+  padding-bottom: .45rem;
+}
+
+.control-sensor-topbar h1 {
+  color: var(--control-cyan);
+  text-shadow: 0 0 16px #22e3ed43;
+}
+
+.control-return,
+.twin-page .control-return {
+  display: inline-block;
+  padding: .25rem .5rem;
+  border: 1px solid #2c8091;
+  border-radius: 7px;
+  color: var(--control-cyan);
+  background: linear-gradient(#174554, #10293a);
+  font: 600 clamp(.64rem, 1.5vw, .8rem)/1.2 var(--control-font);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.control-return:hover { color: var(--control-text); border-color: var(--control-cyan); }
+.control-return:focus-visible { outline: 2px solid var(--control-lime); outline-offset: -3px; }
+
+.control-sensor-panel {
+  border: 1px solid var(--control-line);
+  border-radius: 12px;
+  background: linear-gradient(145deg, #151f34, #0b1526);
+  box-shadow: 0 0 0 2px #0d1725, 0 8px 24px #0005;
+}
+
+.control-sensor-stage {
+  border: 1px solid #287286;
+  border-radius: 10px;
+  background: linear-gradient(#3a6e8729 1px, transparent 1px),
+    linear-gradient(90deg, #3a6e8729 1px, transparent 1px),
+    radial-gradient(ellipse at center, #17344d, #081425 76%);
+  background-size: 20px 20px, 20px 20px, auto;
+}
+
+.control-sensor-readout {
+  min-width: 0;
+  border: 1px solid #283d56;
+  border-radius: 7px;
+  background: #0e1a2d;
+  padding: .25rem .45rem;
+  color: var(--control-muted);
+}
+
+.control-sensor-readout b,
+.control-sensor-readout output { color: var(--control-cyan); }
