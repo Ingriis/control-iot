@@ -61,6 +61,22 @@
     button { min-height: 32px; }
     .view-hint { display: none; }
   }
+  /* Teléfono en horizontal: visor amplio y controles siempre accesibles. */
+  @media (orientation: landscape) and (max-width: 900px) {
+    main { padding: 6px 8px; gap: 6px; }
+    header { min-height: 28px; }
+    h1 { font-size: clamp(20px, 4.6vw, 30px); }
+    header p { display: none; }
+    .mode { padding: 4px 6px; font-size: 10px; }
+    .twin-back { padding: 4px 6px; font-size: 10px; }
+    .control-service-strip { padding: 4px 7px; min-height: 24px; font-size: 10px; }
+    .layout { grid-template-columns: minmax(0, 1fr) minmax(230px, 31vw); gap: 7px; }
+    .panel { max-height: 100%; overflow-y: auto; padding: 8px; gap: 6px; }
+    .panel h2 { font-size: 11px; }
+    .panel p, .height { font-size: 10px; }
+    button { min-height: 30px; font-size: 11px; }
+    .view-hint { display: none; }
+  }
 </style>
 <link rel="stylesheet" href="./assets/css/control-theme.css?v=3">
 <script type="importmap">
@@ -109,8 +125,8 @@
   </div>
 </main>
 <script type="module">
-  import { bindPreviewControls } from './assets/js/twin-preview-controls.js?v=accessory-buttons';
-  import { bindTwinDiagnostics } from './assets/js/twin-sync.js?v=accessory-buttons';
+  import { bindPreviewControls } from './assets/js/twin-preview-controls.js?v=rest-movements-20261210';
+  import { bindTwinDiagnostics } from './assets/js/twin-sync.js?v=rest-movements-20261210';
 
   const view = document.getElementById('view');
   const status = document.getElementById('status');

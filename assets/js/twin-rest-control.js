@@ -42,10 +42,8 @@ export function createTwinRestControl(api, onChange, preview = {}) {
     if (!authorized || !stopId) { update('Parada sin confirmar. Usa la parada física.'); return; }
 
     stopping = Promise.resolve(pending).catch(() => {}).then(async () => {
-      const clearDrive = emergency || directions[active];
-      const sendStop = emergency || forks.has(active);
+      const sendStop = emergency || Boolean(directions[active]) || forks.has(active);
       const results = await Promise.allSettled([
-        ...(clearDrive ? [api.setControlState({ ...neutral, lease_ms: lease })] : []),
         ...(sendStop ? [api.registerMovement(stopId)] : []),
       ]);
       if (results.some(result => result.status === 'rejected')) {
@@ -63,7 +61,7 @@ export function createTwinRestControl(api, onChange, preview = {}) {
     const signals = directions[name];
     if (signals || forks.has(name)) movement = name;
     pending = signals
-      ? api.setControlState({ ...neutral, ...signals, lease_ms: lease })
+      ? api.registerMovement(catalog.get(name))
       : api.registerMovement(catalog.get(name));
     update(`Enviando ${name.replaceAll('_', ' ')}…`);
     try {
