@@ -24,16 +24,8 @@
   .panel { align-self: start; min-width: 0; border: 1px solid #3f453e; border-radius: 16px; padding: 14px; background: #202623; display: grid; gap: 13px; }
   .drive, .pair { display: grid; gap: 5px; }
   .drive { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .driving { display: flex; align-items: center; gap: 5px; }
-  .driving .drive { flex: 1; min-width: 0; }
   .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .accessories { display: flex; flex-wrap: wrap; gap: 4px 10px; }
-  .accessory { color: #ecd099; font-size: 11px; }
-  .source { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 12px; }
-  select { background: #303932; color: inherit; border: 1px solid #526054; border-radius: 6px; padding: 4px; }
-  .joy-base { position: relative; width: 62px; height: 62px; border-radius: 50%; border: 1px solid #a88c50; touch-action: none; background: #171c19; }
-  #twin-knob { position: absolute; top: 50%; left: 50%; width: 20px; height: 20px; border-radius: 50%; background: #ffcf67; transform: translate(-50%, -50%); pointer-events: none; }
-  #twin-video { position: absolute; bottom: 8px; right: 8px; width: min(26%, 150px); border-radius: 8px; transform: scaleX(-1); }
+  .accessory[aria-pressed="true"] { color: #ffd26d; border-color: #a58a48; }
   .diagnostics { position: absolute; z-index: 2; top: 9px; left: 9px; max-width: calc(100% - 18px); background: #191e1df2; border-radius: 8px; padding: 6px 8px; font-size: 11px; }
   .diagnostics summary { cursor: pointer; }
   .diagnostics p { margin: 4px 0; }
@@ -51,9 +43,7 @@
   @media (max-width: 680px) and (orientation: portrait) {
     .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
     .panel { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 9px; }
-    .actions, .feedback, .source { grid-column: 1 / -1; }
-    .feedback { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; }
-    .joy-base { width: 48px; height: 48px; flex-shrink: 0; }
+    .actions, .feedback, .accessories { grid-column: 1 / -1; }
     .drive button { padding-inline: 2px; }
   }
   @media (max-height: 500px) {
@@ -68,7 +58,7 @@
   }
 </style>
 <script type="importmap">
-  {"imports":{"three":"./assets/vendor/three/three.module.min.js","@mediapipe/tasks-vision":"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/+esm"}}
+  {"imports":{"three":"./assets/vendor/three/three.module.min.js"}}
 </script>
 <main>
   <header><div><h1>Montacargas</h1><p>Unidad 1 · <a href="./index.html" style="color:inherit">Volver a CONTROL</a></p></div><span class="mode">DEMO local</span></header>
@@ -76,7 +66,6 @@
     <section class="studio" aria-label="Visor del montacargas">
       <div id="view" aria-label="Vista tridimensional interactiva del montacargas"><p id="status" role="status">Cargando modelo…</p></div>
       <div class="toolbar"><button id="reset" type="button" disabled>Restablecer cámara</button></div>
-      <video id="twin-video" playsinline muted hidden></video>
       <details class="diagnostics"><summary>Diagnóstico REST / WSS</summary>
         <button id="twin-connect" type="button">Consultar en modo lectura</button>
         <button id="twin-disconnect" type="button" disabled>Desconectar</button>
@@ -85,10 +74,7 @@
       <p class="view-hint">Arrastra para girar · Pellizca o usa la rueda para acercarte</p>
     </section>
     <section class="panel" aria-label="Controles de simulación">
-      <div class="source"><label for="twin-source">Entrada</label><select id="twin-source" disabled><option value="joystick">Joystick</option><option value="gesture">Gestos</option><option value="gyro">Giroscopio</option><option value="voice">Voz</option></select><button id="twin-enable" type="button" hidden>Activar</button><button id="twin-confirm" type="button" hidden>Confirmar voz</button></div>
       <div><h2>Conducción</h2>
-      <div class="driving">
-      <div id="twin-stick" class="joy-base" tabindex="0" aria-label="Joystick de avance y retroceso"><span id="twin-knob"></span></div>
       <div class="drive">
         <button data-motion="forwardLeft" aria-label="Avanzar a la izquierda" disabled>↖</button>
         <button data-motion="forward" aria-label="Avanzar" disabled>↑</button>
@@ -96,17 +82,18 @@
         <button data-motion="reverseLeft" aria-label="Retroceder a la izquierda" disabled>↙</button>
         <button data-motion="reverse" aria-label="Retroceder" disabled>↓</button>
         <button data-motion="reverseRight" aria-label="Retroceder a la derecha" disabled>↘</button>
-      </div></div></div>
+      </div></div>
       <div><h2>Horquillas</h2>
       <div class="pair"><button data-motion="lift" disabled>↑ Subir</button><button data-motion="lower" disabled>↓ Bajar</button></div>
       <span class="height">Elevación simulada <output id="height">0 mm</output></span></div>
+      <div class="pair accessories"><button class="accessory" id="lights" aria-pressed="true" disabled>Luces</button><button class="accessory" id="sound" aria-pressed="true" disabled>Sonido</button></div>
       <div class="pair actions"><button id="stop" disabled>DETENER</button><button id="reset-car" disabled>Restablecer carro</button></div>
-      <div class="feedback"><div class="accessories"><span class="accessory" id="lights">Luces encendidas</span><span class="accessory" id="sound">Sonido al interactuar</span></div><p id="activity" role="status">En espera</p></div>
+      <div class="feedback"><p id="activity" role="status">En espera</p><p class="height">↑ ↓ para avanzar o retroceder · Combina con ← →<br>R / F para horquillas · Esc para detener</p></div>
     </section>
   </div>
 </main>
 <script type="module">
-  import { bindPreviewControls } from './assets/js/twin-preview-controls.js';
+  import { bindPreviewControls } from './assets/js/twin-preview-controls.js?v=20261210-teclado';
   import { bindTwinDiagnostics } from './assets/js/twin-sync.js';
 
   const view = document.getElementById('view');

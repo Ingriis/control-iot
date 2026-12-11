@@ -1,4 +1,4 @@
-import { bindTwinInputs, localMotions } from './twin-inputs.js';
+import { localMotions } from './twin-inputs.js';
 
 const motions = {
   forward: [1, 0, 0, 'Avanzando'],
@@ -11,15 +11,16 @@ const motions = {
   lower: [0, 0, -1, 'Bajando las horquillas'],
 };
 const liftSpeed = 17; // Milímetros por segundo en la vista preliminar.
+const driveKeys = { arrowup: 'forward', w: 'forward', arrowdown: 'reverse', s: 'reverse', arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right' };
 
 export function bindPreviewControls({ THREE, model, travel, render, camera, orbit }) {
   const height = document.getElementById('height');
   const activity = document.getElementById('activity');
+  const lights = document.getElementById('lights');
   const sound = document.getElementById('sound');
   const stopButton = document.getElementById('stop');
   const resetCar = document.getElementById('reset-car');
   const buttons = document.querySelectorAll('[data-motion]');
-  const source = document.getElementById('twin-source');
   const beam = new THREE.SpotLight(0xffdf91, 0.14, 0.26, 0.43, 0.65, 1.5);
   beam.position.set(11, 53, 3);
   beam.target.position.set(11, 0, 135);
@@ -30,6 +31,9 @@ export function bindPreviewControls({ THREE, model, travel, render, camera, orbi
   let frame = 0;
   let audio;
   let tone;
+  let external = false;
+  let keyboardMotion;
+  const heldKeys = new Set();
 
   function setHeight(value) {
     forkHeight = THREE.MathUtils.clamp(value, 0, travel);
@@ -79,8 +83,9 @@ export function bindPreviewControls({ THREE, model, travel, render, camera, orbi
     function step(now) {
       const timeLeft = (deadline - now) / 1000;
       const durationLeft = lift ? Math.min(timeLeft, Math.abs(target - forkHeight) / liftSpeed) : timeLeft;
-      if (!played && audio?.state === 'running' && durationLeft > 0) {
-        playTone(lift ? 125 : 80, durationLeft, 0.065);
+      const held = duration === Infinity;
+      if ((!played || held) && !tone && sound.getAttribute('aria-pressed') === 'true' && audio?.state === 'running' && durationLeft > 0) {
+        playTone(lift ? 125 : 80, held ? Math.min(0.4, durationLeft) : durationLeft, 0.065);
         played = true;
       }
       const elapsed = Math.min(now, deadline) - previous;
@@ -113,22 +118,80 @@ export function bindPreviewControls({ THREE, model, travel, render, camera, orbi
   }
 
   async function enableAudio() {
+    if (sound.getAttribute('aria-pressed') !== 'true') return;
     try {
       audio ??= new AudioContext();
       if (audio.state !== 'running') await audio.resume();
-      sound.textContent = 'Sonido activo';
     } catch {
-      sound.textContent = 'Sonido no disponible';
+      sound.setAttribute('aria-pressed', 'false');
+      activity.textContent = 'Sonido no disponible';
     }
   }
 
-  for (const button of buttons) button.addEventListener('click', () => move(motions[button.dataset.motion]));
-  document.addEventListener('click', enableAudio, { capture: true, once: true });
-  const inputs = bindTwinInputs({ move: (name, duration) => move(motions[name], duration), stop, status: message => { activity.textContent = message; } });
-  stopButton.addEventListener('click', () => { inputs.deactivate(); stop(); });
+  function clearKeyboard() {
+    heldKeys.clear();
+    keyboardMotion = undefined;
+  }
+
+  function updateKeyboard() {
+    const directions = new Set([...heldKeys].map(key => driveKeys[key]));
+    const traction = directions.has('forward') === directions.has('reverse') ? '' : directions.has('forward') ? 'forward' : 'reverse';
+    const steer = directions.has('left') === directions.has('right') ? '' : directions.has('left') ? 'Left' : 'Right';
+    const next = traction ? traction + steer : undefined;
+    if (keyboardMotion === next) return;
+    keyboardMotion = next;
+    if (next) move(motions[next], Infinity);
+    else stop();
+  }
+
+  function stopFromInput(message) {
+    clearKeyboard();
+    stop(message);
+  }
+
+  window.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.target.closest?.('input, textarea, select, [contenteditable]')) return;
+    if (event.key === 'Escape') { stopFromInput(); return; }
+    if (external) return;
+    const key = event.key.toLowerCase();
+    if (!Object.hasOwn(driveKeys, key) && key !== 'r' && key !== 'f') return;
+    event.preventDefault();
+    if (event.repeat) return;
+    void enableAudio();
+    if (key === 'r' || key === 'f') {
+      clearKeyboard();
+      move(motions[key === 'r' ? 'lift' : 'lower']);
+    } else {
+      heldKeys.add(key);
+      updateKeyboard();
+    }
+  });
+  window.addEventListener('keyup', event => {
+    if (heldKeys.delete(event.key.toLowerCase())) updateKeyboard();
+  });
+  window.addEventListener('blur', () => { if (!external) stopFromInput(); });
+
+  for (const button of buttons) button.addEventListener('click', () => {
+    clearKeyboard();
+    void enableAudio();
+    move(motions[button.dataset.motion]);
+  });
+  lights.addEventListener('click', () => {
+    const enabled = lights.getAttribute('aria-pressed') !== 'true';
+    lights.setAttribute('aria-pressed', String(enabled));
+    model.setLights(enabled);
+    beam.intensity = enabled ? 0.14 : 0;
+    render();
+  });
+  sound.addEventListener('click', () => {
+    const enabled = sound.getAttribute('aria-pressed') !== 'true';
+    sound.setAttribute('aria-pressed', String(enabled));
+    if (enabled) void enableAudio();
+    else { tone?.stop(); tone = undefined; }
+  });
+  stopButton.addEventListener('click', () => stopFromInput());
   resetCar.addEventListener('click', () => {
-    inputs.deactivate();
-    stop('Carro en posición inicial');
+    stopFromInput('Carro en posición inicial');
     model.root.position.set(0, 0, 0);
     model.root.rotation.set(0, 0, 0);
     for (const wheel of Object.values(model.wheels)) wheel.rotation.x = 0;
@@ -136,14 +199,12 @@ export function bindPreviewControls({ THREE, model, travel, render, camera, orbi
     orbit.reset();
     render();
   });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
-  for (const control of [stopButton, resetCar, ...buttons]) control.disabled = false;
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopFromInput(); });
+  for (const control of [stopButton, resetCar, lights, sound, ...buttons]) control.disabled = false;
   return {
     setExternal(active) {
-      source.value = 'joystick';
-      source.dispatchEvent(new Event('change'));
-      source.disabled = active;
-      document.getElementById('twin-stick').hidden = active;
+      external = active;
+      stopFromInput();
       for (const button of buttons) button.disabled = active;
     },
     applyEvent(event) {

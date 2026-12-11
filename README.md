@@ -97,7 +97,7 @@ Validar primero geometría, pivotes, ejes, pose inicial y límites con la unidad
 
 ### DEMO y diagnóstico de la unidad 1
 
-Abre **Gemelo digital · Unidad 1** desde CONTROL. DEMO inicia con joystick y permite seleccionar gestos, giroscopio o voz. Cambiar de entrada cancela la maniobra y exige activar los sensores de la entrada nueva. La voz requiere el servicio `voz-iot` y confirmación explícita. El proveedor configurado es Groq. Los módulos de entrada se incluyen en `assets/js/twin-adapters`.
+Abre **Gemelo digital** desde CONTROL. En DEMO puedes usar los botones, las flechas o `WASD` para conducir. Combina tracción con dirección para las diagonales. `R` y `F` suben y bajan las horquillas, y `Esc` detiene el movimiento. Los controles de luces y sonido arrancan activados y permiten cambiar su estado localmente. Gestos, giroscopio y voz se abren desde sus accesos en CONTROL.
 
 El diagnóstico del visor consulta REST en modo lectura y abre WSS para la unidad `1`. Suspende las entradas DEMO mientras escucha el canal. Solo proyecta eventos vigentes de comandos activos con duración explícita y respeta el límite local y DETENER. La pose se considera estimada. Al perder el canal se para la animación y hay que conectar manualmente. El `initial_state` y los registros manuales sin duración sirven como información de estado, sin iniciar animaciones. El visor carece de un control para enviar órdenes físicas.
 
