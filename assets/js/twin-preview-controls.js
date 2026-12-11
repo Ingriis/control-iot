@@ -13,6 +13,7 @@ const liftSpeed = 17; // Milímetros por segundo en la vista preliminar.
 export function bindPreviewControls({ THREE, model, travel, render, camera, orbit }) {
   const height = document.getElementById('height');
   const activity = document.getElementById('activity');
+  const resetCar = document.getElementById('reset-car');
   const beam = new THREE.SpotLight(0xffdf91, 0.14, 0.26, 0.43, 0.65, 1.5);
   beam.position.set(11, 53, 3);
   beam.target.position.set(11, 0, 135);
@@ -79,6 +80,17 @@ export function bindPreviewControls({ THREE, model, travel, render, camera, orbi
 
     frame = requestAnimationFrame(step);
   }
+
+  resetCar.disabled = false;
+  resetCar.addEventListener('click', () => {
+    stop('Posición del modelo restablecida');
+    model.root.position.set(0, 0, 0);
+    model.root.rotation.set(0, 0, 0);
+    for (const wheel of Object.values(model.wheels)) wheel.rotation.x = 0;
+    setHeight(0);
+    orbit.reset();
+    render();
+  });
 
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
   return {

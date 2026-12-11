@@ -84,7 +84,7 @@
         <p id="twin-network">Consultando estado…</p>
         <p id="twin-event" class="height">Pose física sin verificar.</p>
       </div>
-      <button id="twin-stop" type="button" disabled>DETENER</button>
+      <div class="twin-actions"><button id="twin-stop" type="button" disabled>DETENER</button><button id="reset-car" type="button" title="Restablece solo el modelo 3D" disabled>Restablecer carro</button></div>
       <div class="twin-moves" aria-label="Conducción">
         <button data-command="AVANZAR_IZQUIERDA" aria-label="Avanzar a la izquierda" disabled>↖</button>
         <button data-command="AVANZAR" aria-label="Avanzar" disabled>↑</button>
@@ -104,7 +104,7 @@
   </div>
 </main>
 <script type="module">
-  import { bindPreviewControls } from './assets/js/twin-preview-controls.js?v=estimate';
+  import { bindPreviewControls } from './assets/js/twin-preview-controls.js?v=reset-car';
   import { bindTwinDiagnostics } from './assets/js/twin-sync.js?v=estimate';
 
   const view = document.getElementById('view');
