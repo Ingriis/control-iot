@@ -863,12 +863,25 @@ function controlStateKey(state) {
 }
 
 function publishControlState(state) {
-  const payload = { ...state, lease_ms: 1600 };
+  const commandName = state.forward && state.left ? 'AVANZAR_IZQUIERDA'
+    : state.forward && state.right ? 'AVANZAR_DERECHA'
+      : state.backward && state.left ? 'RETROCEDER_IZQUIERDA'
+        : state.backward && state.right ? 'RETROCEDER_DERECHA'
+          : state.forward ? names.forward
+            : state.backward ? names.backward
+              : names.stop;
+  const command = activeCommandByName(commandName);
+  if (!command) {
+    const error = `${commandName} está deshabilitado o no disponible.`;
+    setAction('Movimiento no disponible', error);
+    $('driveText').textContent = error;
+    return Promise.resolve(false);
+  }
   const request = controlStateQueue
     .catch(() => false)
     .then(async () => {
       try {
-        await api.setControlState(payload);
+        await api.registerMovement(Number(command.id_comando));
         return true;
       } catch (error) {
         setAction('Error al actualizar señales', error.message);
@@ -914,7 +927,6 @@ function applyHeldMovement() {
     ].filter(Boolean).join(' + ');
     $('driveIndicator')?.classList.add('active');
     void publishControlState(state);
-    renewControlStateWhileHeld(generation);
     return;
   }
 
