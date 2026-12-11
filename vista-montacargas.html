@@ -40,11 +40,16 @@
   .twin-page button:active:not(:disabled) { transform: translateY(1px); }
   button:disabled { opacity: .5; cursor: default; }
   #activity { min-height: 1.25em; color: var(--control-lime); font-size: 12px; }
+  .twin-moves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .twin-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .twin-page #twin-stop { background: linear-gradient(#a42c3b, #651f2c); border-color: #ff6672; }
+  .twin-page #twin-arm[aria-pressed="true"] { color: var(--control-lime); border-color: #739748; }
   #status { margin: 12px; }
   @media (max-width: 680px) and (orientation: portrait) {
     .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
     .panel { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 9px; }
     .feedback { grid-column: 1 / -1; }
+    .twin-moves, .twin-hint { grid-column: 1 / -1; }
   }
   @media (max-height: 500px) {
     main { padding: 7px; gap: 6px; }
@@ -62,7 +67,7 @@
 </script>
 <body class="twin-page">
 <main>
-  <header class="control-sensor-topbar"><div><h1>Gemelo digital</h1><p>Montacargas · Unidad 1</p></div><div class="header-actions"><span class="mode">WSS · Solo lectura</span><a class="control-return" href="./index.html">Volver a CONTROL</a></div></header>
+  <header class="control-sensor-topbar"><div><h1>Gemelo digital</h1><p>Montacargas · Unidad 1</p></div><div class="header-actions"><span class="mode">REST · Unidad 1</span><a class="control-return" href="./index.html">Volver a CONTROL</a></div></header>
   <div class="control-service-strip" aria-label="Estado de servicios" role="status">
     <span class="service-indicator">API <span id="twin-api">Conectando…</span></span>
     <span class="service-indicator">WSS <span id="twin-wss">Conectando…</span></span>
@@ -74,12 +79,25 @@
       <div class="toolbar"><button id="reset" type="button" disabled>Restablecer cámara</button></div>
       <p class="view-hint">Arrastra para girar · Pellizca o usa la rueda para acercarte</p>
     </section>
-    <section class="panel control-sensor-panel" aria-label="Estado del gemelo digital">
+    <section class="panel control-sensor-panel" aria-label="Control y estado del gemelo digital">
       <div class="feedback">
         <h2>Estado del montacargas</h2>
         <p id="twin-network">Consultando estado…</p>
         <p id="twin-event" class="height">Pose física sin verificar.</p>
       </div>
+      <div class="twin-actions"><button id="twin-arm" type="button" aria-pressed="false" disabled>Armar REST</button><button id="twin-stop" type="button" disabled>DETENER</button></div>
+      <div class="twin-moves" aria-label="Conducción">
+        <button data-command="AVANZAR_IZQUIERDA" aria-label="Avanzar a la izquierda" disabled>↖</button>
+        <button data-command="AVANZAR" aria-label="Avanzar" disabled>↑</button>
+        <button data-command="AVANZAR_DERECHA" aria-label="Avanzar a la derecha" disabled>↗</button>
+        <button data-command="RETROCEDER_IZQUIERDA" aria-label="Retroceder a la izquierda" disabled>↙</button>
+        <button data-command="RETROCEDER" aria-label="Retroceder" disabled>↓</button>
+        <button data-command="RETROCEDER_DERECHA" aria-label="Retroceder a la derecha" disabled>↘</button>
+      </div>
+      <div class="twin-actions"><button data-command="SUBIR_HORQUILLAS" disabled>↑ Subir</button><button data-command="BAJAR_HORQUILLAS" disabled>↓ Bajar</button></div>
+      <div class="twin-actions"><button data-command="LUCES" disabled>Luces</button><button data-command="SONIDO" disabled>Sonido</button></div>
+      <p id="twin-command" class="control-sensor-readout" role="status">Control desarmado</p>
+      <p class="height twin-hint">↑/↓ o W/S · Mantén ←/→ o A/D para combinar · R/F horquillas · Esc detiene</p>
       <span class="height control-sensor-readout">Elevación estimada <output id="height">0 mm</output></span>
       <p id="activity" class="control-sensor-readout" role="status">En espera de eventos</p>
       <button id="twin-connect" type="button" hidden>Reconectar</button>
@@ -88,7 +106,7 @@
 </main>
 <script type="module">
   import { bindPreviewControls } from './assets/js/twin-preview-controls.js?v=observe';
-  import { bindTwinDiagnostics } from './assets/js/twin-sync.js?v=observe';
+  import { bindTwinDiagnostics } from './assets/js/twin-sync.js?v=rest-control-1';
 
   const view = document.getElementById('view');
   const status = document.getElementById('status');

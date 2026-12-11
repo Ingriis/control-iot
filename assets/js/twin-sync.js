@@ -1,6 +1,7 @@
 import { createApi } from './api.js';
 import { loadConfig } from './config.js';
 import { VehicleSocket } from './websocket.js';
+import { bindTwinRestControl } from './twin-rest-control.js';
 
 export function createTwinEventFilter(vehicle, commands, connectedAt = Date.now()) {
   const catalog = new Map(commands.filter(command => Number(command.activo) === 1)
@@ -33,6 +34,7 @@ export function bindTwinDiagnostics(twin) {
   const eventLabel = document.getElementById('twin-event');
   const config = loadConfig();
   const api = createApi(config);
+  const control = bindTwinRestControl(api);
   let socket;
   let session = 0;
 
@@ -46,6 +48,7 @@ export function bindTwinDiagnostics(twin) {
     session += 1;
     socket?.stop();
     socket = undefined;
+    control.setReady(false);
     twin.stop();
     connect.hidden = false;
     service('wss', 'Desconectado', 'error');
@@ -61,8 +64,17 @@ export function bindTwinDiagnostics(twin) {
     service('rds', 'Verificando…', 'pending');
     status.textContent = 'Consultando API y RDS…';
     eventLabel.textContent = '';
-    const [health, database, commands, state] = await Promise.allSettled([
+    async function canOperate() {
+      const profile = await api.getMe();
+      const role = (profile.user ?? profile).rol?.toUpperCase();
+      if (role === 'ADMINISTRADOR') return true;
+      if (role !== 'USUARIO') return false;
+      const vehicles = await api.getMyVehicles();
+      return vehicles.some(vehicle => String(vehicle.id_vehiculo) === config.vehicleId);
+    }
+    const [health, database, commands, state, permission] = await Promise.allSettled([
       api.getApiHealth(), api.getDatabaseHealth(), api.getCommands(), api.getVehicleState(),
+      canOperate(),
     ]);
     if (current !== session) return;
     const apiStatus = health.value?.status === 'available' ? 'disponible' : 'sin verificar';
@@ -74,6 +86,7 @@ export function bindTwinDiagnostics(twin) {
       return;
     }
     const stop = commands.value.find(command => command.nombre === 'DETENER' && Number(command.activo) === 1);
+    control.configure(commands.value, permission.value === true);
     eventLabel.textContent = `Catálogo: ${commands.value.length} · DETENER: ${stop?.codigo ?? 'sin verificar'} · Pose física sin verificar.`;
     let validate;
     socket = new VehicleSocket(config.websocketUrl, connection => {
@@ -82,8 +95,10 @@ export function bindTwinDiagnostics(twin) {
         close('Se perdió la conexión WSS.');
       } else if (connection === 'online') {
         validate = createTwinEventFilter(config.vehicleId, commands.value);
+        control.setReady(true);
         service('wss', 'online', 'online');
-        status.textContent = 'Esperando eventos de la unidad 1.';
+        status.textContent = permission.value !== true ? 'Inicia sesión en CONTROL con acceso a la unidad 1.'
+          : !stop ? 'DETENER no está disponible en el catálogo.' : 'Unidad 1 conectada. Arma REST para operar.';
       }
     }, raw => {
       const received = performance.now();
