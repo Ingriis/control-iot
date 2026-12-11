@@ -14,7 +14,7 @@ export function createTwinRestControl(api, onChange) {
   let catalog = new Map();
   let authorized = false;
   let ready = false;
-  let armed = false;
+  let fault = false;
   let movement;
   let pending;
   let stopping;
@@ -28,11 +28,10 @@ export function createTwinRestControl(api, onChange) {
   }
 
   function update(message) {
-    onChange({ authorized, ready, armed, busy: Boolean(pending || movement || stopping), canSend }, message);
+    onChange({ authorized, ready, fault, busy: Boolean(pending || movement || stopping), canSend }, message);
   }
 
-  function stop({ disarm = false, emergency = false } = {}) {
-    if (disarm) armed = false;
+  function stop({ emergency = false } = {}) {
     clearTimeout(timer);
     if (stopping) { update(); return stopping; }
     const active = movement;
@@ -49,7 +48,8 @@ export function createTwinRestControl(api, onChange) {
         ...(sendStop ? [api.registerMovement(stopId)] : []),
       ]);
       if (results.some(result => result.status === 'rejected')) {
-        armed = false;
+        fault = true;
+        ready = false;
         update('Parada sin confirmar. Usa la parada física.');
       } else update('Parada aceptada por REST.');
     }).finally(() => { stopping = undefined; update(); });
@@ -58,7 +58,7 @@ export function createTwinRestControl(api, onChange) {
   }
 
   async function send(name) {
-    if (!armed || !ready || pending || movement || stopping || !canSend(name)) return false;
+    if (!ready || pending || movement || stopping || !canSend(name)) return false;
     const signals = directions[name];
     if (signals || forks.has(name)) movement = name;
     pending = signals
@@ -73,9 +73,10 @@ export function createTwinRestControl(api, onChange) {
       }
       return true;
     } catch {
-      armed = false;
-      if (movement) void stop({ disarm: true, emergency: true });
-      else if (!stopping) update('La orden REST no se confirmó. Control desarmado.');
+      fault = true;
+      ready = false;
+      if (movement) void stop({ emergency: true });
+      else if (!stopping) update('La orden REST no se confirmó. Vuelve a conectar.');
       return false;
     } finally {
       pending = undefined;
@@ -92,12 +93,9 @@ export function createTwinRestControl(api, onChange) {
     },
     setReady(online) {
       ready = online && authorized && catalog.has('DETENER');
-      if (!ready) void stop({ disarm: true });
-      else update();
-    },
-    toggle() {
-      if (armed) void stop({ disarm: true });
-      else if (ready && !pending && !stopping) { armed = true; update('REST armado.'); }
+      if (online) fault = false;
+      if (!ready) void stop();
+      else update('Control REST disponible.');
     },
     send,
     stop,
@@ -105,7 +103,6 @@ export function createTwinRestControl(api, onChange) {
 }
 
 export function bindTwinRestControl(api) {
-  const arm = document.getElementById('twin-arm');
   const emergency = document.getElementById('twin-stop');
   const feedback = document.getElementById('twin-command');
   const buttons = [...document.querySelectorAll('[data-command]')];
@@ -115,12 +112,13 @@ export function bindTwinRestControl(api) {
     ['a', 'left'], ['arrowleft', 'left'], ['d', 'right'], ['arrowright', 'right'],
     ['r', 'SUBIR_HORQUILLAS'], ['f', 'BAJAR_HORQUILLAS'], ['escape', 'stop'],
   ]);
-  const control = createTwinRestControl(api, ({ authorized, ready, armed, busy, canSend }, message) => {
-    arm.disabled = !armed && (!ready || busy);
-    arm.textContent = armed ? 'Desarmar' : 'Armar REST';
-    arm.setAttribute('aria-pressed', String(armed));
+  let keyboardEnabled = false;
+  const control = createTwinRestControl(api, ({ authorized, ready, fault, busy, canSend }, message) => {
+    keyboardEnabled = ready;
+    if (!ready) keys.clear();
+    if (fault) document.getElementById('twin-connect').hidden = false;
     emergency.disabled = !authorized || !canSend('DETENER');
-    for (const button of buttons) button.disabled = !armed || !ready || busy || !canSend(button.dataset.command);
+    for (const button of buttons) button.disabled = !ready || busy || !canSend(button.dataset.command);
     if (message) feedback.textContent = message;
   });
 
@@ -130,15 +128,14 @@ export function bindTwinRestControl(api) {
     return (keys.has('up') ? 'AVANZAR' : 'RETROCEDER') + turn;
   }
 
-  arm.addEventListener('click', () => { keys.clear(); control.toggle(); });
-  emergency.addEventListener('click', () => { keys.clear(); void control.stop({ disarm: true, emergency: true }); });
+  emergency.addEventListener('click', () => { keys.clear(); void control.stop({ emergency: true }); });
   for (const button of buttons) button.addEventListener('click', () => void control.send(button.dataset.command));
   window.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.target.closest?.('input, select, textarea, [contenteditable]')) return;
     const key = aliases.get(event.key.toLowerCase());
     if (!key) return;
     if (key === 'stop') { if (!event.repeat) emergency.click(); return; }
-    if (arm.getAttribute('aria-pressed') !== 'true') return;
+    if (!keyboardEnabled) return;
     event.preventDefault();
     if (event.repeat) return;
     if (forks.has(key)) { void control.send(key); return; }
@@ -154,7 +151,7 @@ export function bindTwinRestControl(api) {
     const key = aliases.get(event.key.toLowerCase());
     if (keys.delete(key) && (key === 'up' || key === 'down' || key === 'left' || key === 'right')) void control.stop();
   });
-  function leave() { keys.clear(); void control.stop({ disarm: true }); }
+  function leave() { keys.clear(); void control.stop(); }
   window.addEventListener('blur', leave);
   window.addEventListener('pagehide', leave);
   document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); });

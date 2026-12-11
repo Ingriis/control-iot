@@ -99,7 +99,7 @@ Validar primero geometría, pivotes, ejes, pose inicial y límites con la unidad
 
 Abre **Gemelo digital** desde CONTROL. El visor muestra al inicio el estado de la API, WSS y RDS y se conecta al canal de la unidad 1. Gestos, giroscopio y voz se abren desde sus accesos en CONTROL.
 
-El visor abre WSS para la unidad `1` e inicia desarmado. Para conducir, inicia sesión en CONTROL con acceso a la unidad y pulsa **Armar REST**. El teclado y los botones de conducción usan el endpoint `control-state` con una concesión de 650 ms. Las horquillas, luces, sonido y DETENER usan el catálogo activo de movimientos. Las horquillas tienen una parada programada de 650 ms después de que la API acepta la orden. DETENER, pérdida de WSS y pérdida de foco desarman el control. Si la solicitud de parada falla, el panel lo indica.
+El visor abre WSS para la unidad `1`. Los mandos quedan disponibles cuando la sesión de CONTROL tiene acceso a la unidad y el canal está conectado. El teclado y los botones de conducción usan el endpoint `control-state` con una concesión de 650 ms. Las horquillas, luces, sonido y DETENER usan el catálogo activo de movimientos. Las horquillas tienen una parada programada de 650 ms después de que la API acepta la orden. La pérdida de foco solicita parar la maniobra activa. La pérdida de WSS bloquea los mandos y solicita parar una maniobra activa. Si una orden o parada falla, el visor bloquea los mandos hasta reconectar.
 
 El modelo solo anima eventos WSS vigentes con duración explícita y se detiene al recibir DETENER. Los registros sin duración se muestran como información. La pose y la elevación del modelo siguen siendo estimadas.
 

@@ -1,7 +1,7 @@
 import { createApi } from './api.js';
 import { loadConfig } from './config.js';
 import { VehicleSocket } from './websocket.js';
-import { bindTwinRestControl } from './twin-rest-control.js';
+import { bindTwinRestControl } from './twin-rest-control.js?v=direct';
 
 export function createTwinEventFilter(vehicle, commands, connectedAt = Date.now()) {
   const catalog = new Map(commands.filter(command => Number(command.activo) === 1)
@@ -58,6 +58,8 @@ export function bindTwinDiagnostics(twin) {
 
   async function open() {
     const current = ++session;
+    socket?.stop();
+    control.setReady(false);
     connect.hidden = true;
     service('api', 'Conectando…', 'pending');
     service('wss', 'Conectando…', 'pending');
@@ -98,7 +100,7 @@ export function bindTwinDiagnostics(twin) {
         control.setReady(true);
         service('wss', 'online', 'online');
         status.textContent = permission.value !== true ? 'Inicia sesión en CONTROL con acceso a la unidad 1.'
-          : !stop ? 'DETENER no está disponible en el catálogo.' : 'Unidad 1 conectada. Arma REST para operar.';
+          : !stop ? 'DETENER no está disponible en el catálogo.' : 'Unidad 1 conectada por REST y WSS.';
       }
     }, raw => {
       const received = performance.now();

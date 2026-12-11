@@ -43,7 +43,6 @@
   .twin-moves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
   .twin-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
   .twin-page #twin-stop { background: linear-gradient(#a42c3b, #651f2c); border-color: #ff6672; }
-  .twin-page #twin-arm[aria-pressed="true"] { color: var(--control-lime); border-color: #739748; }
   #status { margin: 12px; }
   @media (max-width: 680px) and (orientation: portrait) {
     .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
@@ -85,7 +84,7 @@
         <p id="twin-network">Consultando estado…</p>
         <p id="twin-event" class="height">Pose física sin verificar.</p>
       </div>
-      <div class="twin-actions"><button id="twin-arm" type="button" aria-pressed="false" disabled>Armar REST</button><button id="twin-stop" type="button" disabled>DETENER</button></div>
+      <button id="twin-stop" type="button" disabled>DETENER</button>
       <div class="twin-moves" aria-label="Conducción">
         <button data-command="AVANZAR_IZQUIERDA" aria-label="Avanzar a la izquierda" disabled>↖</button>
         <button data-command="AVANZAR" aria-label="Avanzar" disabled>↑</button>
@@ -96,7 +95,7 @@
       </div>
       <div class="twin-actions"><button data-command="SUBIR_HORQUILLAS" disabled>↑ Subir</button><button data-command="BAJAR_HORQUILLAS" disabled>↓ Bajar</button></div>
       <div class="twin-actions"><button data-command="LUCES" disabled>Luces</button><button data-command="SONIDO" disabled>Sonido</button></div>
-      <p id="twin-command" class="control-sensor-readout" role="status">Control desarmado</p>
+      <p id="twin-command" class="control-sensor-readout" role="status">Esperando acceso a la unidad</p>
       <p class="height twin-hint">↑/↓ o W/S · Mantén ←/→ o A/D para combinar · R/F horquillas · Esc detiene</p>
       <span class="height control-sensor-readout">Elevación estimada <output id="height">0 mm</output></span>
       <p id="activity" class="control-sensor-readout" role="status">En espera de eventos</p>
@@ -106,7 +105,7 @@
 </main>
 <script type="module">
   import { bindPreviewControls } from './assets/js/twin-preview-controls.js?v=observe';
-  import { bindTwinDiagnostics } from './assets/js/twin-sync.js?v=rest-control-1';
+  import { bindTwinDiagnostics } from './assets/js/twin-sync.js?v=rest-direct';
 
   const view = document.getElementById('view');
   const status = document.getElementById('status');
