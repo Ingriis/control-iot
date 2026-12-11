@@ -743,7 +743,7 @@ async function sendCommand(command, { priorityStop = false } = {}) {
   }
 }
 
-async function shutdownGuestVehicle() {
+async function shutdownGuestVehicle({ powerOff = true } = {}) {
   const wasPoweredOn = isPoweredOn();
   discardKeyboardDirections();
   holdGeneration += 1;
@@ -762,7 +762,7 @@ async function shutdownGuestVehicle() {
     await sendCommand(stopCommand, { priorityStop: true });
   }
 
-  if (!wasPoweredOn) return;
+  if (!wasPoweredOn || !powerOff) return;
 
   const powerOffCommand = getPowerCommand(true);
   if (!powerOffCommand) {
@@ -1190,7 +1190,7 @@ async function boot() {
         const urls = { gestos: link.href, giroscopio: link.href, voz: link.href };
         if (frame && nativeCard) {
           event.stopPropagation();
-          if (isPoweredOn() || demoRunning) await shutdownGuestVehicle();
+          if (isPoweredOn() || demoRunning) await shutdownGuestVehicle({ powerOff: false });
           nativeCard.hidden = true;
           frame.hidden = false;
           const controlView = document.getElementById('controlView');
@@ -1226,8 +1226,8 @@ async function boot() {
       if (!canUseControl() || !isPoweredOn() || demoRunning) return;
       event.preventDefault();
       const target = link.href;
-      setAction('Restableciendo unidad', 'Enviando DETENER y después APAGAR antes de cambiar de aplicación…');
-      await shutdownGuestVehicle();
+      setAction('Restableciendo unidad', 'Enviando DETENER antes de cambiar de aplicación…');
+      await shutdownGuestVehicle({ powerOff: false });
       window.location.assign(target);
     });
   });
