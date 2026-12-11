@@ -1171,6 +1171,9 @@ async function boot() {
           nativeCard.hidden = true;
           frame.hidden = false;
           document.getElementById('physicalControlPanel')?.classList.add('interchangeable-active');
+          const host = document.getElementById('physicalControlPanel');
+          if (host) { host.style.display = 'block'; host.style.position = 'relative'; host.style.overflow = 'hidden'; }
+          frame.style.cssText = 'display:block;position:absolute;inset:42px 0 0 0;width:100%;height:calc(100% - 42px);border:0;background:#0b1526;z-index:2;';
           frame.src = `${urls[appName]}?embedded=1`;
           document.querySelectorAll('.control-app-link').forEach(item => item.classList.toggle('is-active', item === link));
         }
