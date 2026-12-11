@@ -2,43 +2,54 @@
 <html lang="es">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080c19">
 <title>Montacargas · Unidad 1</title>
+<link rel="icon" href="./assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/css/control-theme.css?v=1">
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; overflow: hidden; }
-  body { background: radial-gradient(ellipse at top left, #282b29, #111616 70%); color: #f5f2e9; font: 15px/1.25 system-ui, sans-serif; }
-  main { width: min(100%, 1480px); height: 100vh; height: 100dvh; margin: auto; padding: clamp(10px, 2.6vw, 32px); display: grid; grid-template-rows: auto minmax(0, 1fr); gap: clamp(8px, 1.6vw, 20px); }
+  body {
+    color-scheme: dark;
+    background: linear-gradient(#1e3b4a22 1px, transparent 1px), linear-gradient(90deg, #1e3b4a22 1px, transparent 1px), radial-gradient(ellipse at top, #123145, var(--control-bg) 65%);
+    background-size: 32px 32px, 32px 32px, auto;
+    color: var(--control-text);
+    font: 15px/1.25 var(--control-font);
+  }
+  main { width: min(100%, 1240px); height: 100vh; height: 100dvh; margin: auto; padding: clamp(10px, 2.4vw, 28px); display: grid; grid-template-rows: auto minmax(0, 1fr); gap: clamp(8px, 1.6vw, 18px); }
   header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-  h1 { margin: 0; font-size: clamp(27px, 4vw, 52px); letter-spacing: -.065em; line-height: 1; }
-  h2 { font-size: 12px; font-weight: 650; margin: 0 0 7px; color: #f0ebe0; }
-  p { color: #bfc6bc; margin: 0; }
-  header p { margin-top: 5px; font-size: 12px; }
-  .mode { border: 1px solid #846c38; background: #30291d; border-radius: 20px; color: #ffcf67; padding: 6px 10px; font-size: 12px; white-space: nowrap; }
+  h1 { margin: 0; font-size: clamp(27px, 4vw, 45px); line-height: 1; color: var(--control-cyan); text-shadow: 0 0 16px #22e3ed43; }
+  h2 { font-size: 14px; font-weight: 700; margin: 0 0 7px; color: var(--control-cyan); }
+  p { color: var(--control-muted); margin: 0; }
+  header p { margin-top: 4px; font-size: 12px; }
+  .header-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+  .mode { border: 1px solid #52743c; background: #172a26; border-radius: 7px; color: var(--control-lime); padding: 6px 8px; font-size: 12px; white-space: nowrap; }
+  .twin-back { display: inline-block; padding: 6px 8px; font-size: 12px; white-space: nowrap; }
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(232px, 295px); gap: clamp(8px, 1.5vw, 18px); min-height: 0; }
   .studio { position: relative; min-width: 0; min-height: 0; }
-  #view { height: 100%; overflow: hidden; border-radius: 16px; box-shadow: inset 0 0 0 1px #5c6460; background: #292e2d; }
+  #view { height: 100%; overflow: hidden; border: 1px solid #287286; border-radius: 12px; box-shadow: 0 0 18px #22e3ed23; background: var(--control-panel); }
   canvas { display: block; touch-action: none; }
   .toolbar { position: absolute; top: 9px; right: 9px; }
-  .toolbar button { background: #1e2523; }
-  .view-hint { position: absolute; bottom: 9px; left: 9px; padding: 5px 8px; border-radius: 6px; background: #191e1de6; font-size: 11px; pointer-events: none; }
-  .panel { align-self: start; min-width: 0; border: 1px solid #3f453e; border-radius: 16px; padding: 14px; background: #202623; display: grid; gap: 13px; }
+  .view-hint { position: absolute; bottom: 9px; left: 9px; padding: 5px 8px; border-radius: 6px; background: #0a1423e8; font-size: 12px; pointer-events: none; }
+  .panel { align-self: start; min-width: 0; border: 1px solid var(--control-line); border-radius: 12px; padding: 14px; background: linear-gradient(145deg, #151f34, #0b1526); box-shadow: 0 0 0 3px #0d1725, 0 8px 24px #0005; display: grid; gap: 12px; }
   .drive, .pair { display: grid; gap: 5px; }
   .drive { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .accessory[aria-pressed="true"] { color: #ffd26d; border-color: #a58a48; }
-  .diagnostics { position: absolute; z-index: 2; top: 9px; left: 9px; max-width: calc(100% - 18px); background: #191e1df2; border-radius: 8px; padding: 6px 8px; font-size: 11px; }
+  .twin-page .accessory[aria-pressed="true"] { color: var(--control-amber); border-color: #a57b39; }
+  .diagnostics { position: absolute; z-index: 2; top: 9px; left: 9px; max-width: calc(100% - 18px); border: 1px solid var(--control-line); background: #0b1526f2; color: var(--control-cyan); border-radius: 7px; padding: 6px 8px; font-size: 12px; }
   .diagnostics summary { cursor: pointer; }
   .diagnostics p { margin: 4px 0; }
-  .height { display: block; margin-top: 5px; color: #c3c9c0; font-size: 11px; }
-  output { color: #ffcf67; font-variant-numeric: tabular-nums; }
-  button { color: #f8f4e8; background: #303932; border: 1px solid #526054; border-radius: 8px; min-height: 40px; padding: 4px 7px; font: inherit; font-size: 12px; cursor: pointer; }
-  button:hover { border-color: #ffbe24; color: #ffd26d; }
-  button:active { background: #594a29; }
-  button:focus-visible { outline: 2px solid #ffbe24; outline-offset: -3px; }
+  .height { display: block; margin-top: 5px; color: var(--control-muted); font-size: 12px; }
+  output { color: var(--control-amber); font-variant-numeric: tabular-nums; }
+  button { min-height: 40px; padding: 4px 7px; font-size: 13px; cursor: pointer; }
+  .twin-page button:active:not(:disabled) { transform: translateY(1px); }
   button:disabled { opacity: .5; cursor: default; }
-  .drive button { font-size: 21px; }
-  #stop { background: #853832; border-color: #cb7167; font-weight: 700; }
-  #activity { min-height: 1.25em; font-size: 11px; }
+  .twin-page .drive button { font: 700 21px/1 system-ui, sans-serif; }
+  #stop { background: linear-gradient(#a42c3b, #651f2c); border-color: #ff6672; color: #fff; font-weight: 700; }
+  #activity { min-height: 1.25em; color: var(--control-lime); font-size: 12px; }
   #status { margin: 12px; }
   @media (max-width: 680px) and (orientation: portrait) {
     .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
@@ -53,15 +64,16 @@
     .panel { padding: 7px; gap: 6px; }
     h2 { margin-bottom: 3px; }
     button { min-height: 32px; }
-    .drive button { font-size: 17px; }
+    .twin-page .drive button { font-size: 17px; }
     .view-hint { display: none; }
   }
 </style>
 <script type="importmap">
   {"imports":{"three":"./assets/vendor/three/three.module.min.js"}}
 </script>
+<body class="twin-page">
 <main>
-  <header><div><h1>Montacargas</h1><p>Unidad 1 · <a href="./index.html" style="color:inherit">Volver a CONTROL</a></p></div><span class="mode">DEMO local</span></header>
+  <header><div><h1>Gemelo digital</h1><p>Montacargas · Unidad 1</p></div><div class="header-actions"><span class="mode">DEMO local</span><a class="twin-back" href="./index.html">Volver a CONTROL</a></div></header>
   <div class="layout">
     <section class="studio" aria-label="Visor del montacargas">
       <div id="view" aria-label="Vista tridimensional interactiva del montacargas"><p id="status" role="status">Cargando modelo…</p></div>
@@ -105,8 +117,8 @@
       import('./assets/js/twin-model.js'),
     ]);
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x343c3d);
-    scene.fog = new THREE.FogExp2(0x343c3d, 2.3);
+    scene.background = new THREE.Color(0x1e3349);
+    scene.fog = new THREE.FogExp2(0x1e3349, 2.3);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;

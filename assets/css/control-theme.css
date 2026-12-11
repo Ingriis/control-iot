@@ -1,0 +1,46 @@
+:root {
+  --control-bg: #080c19;
+  --control-panel: #111b2e;
+  --control-line: #254055;
+  --control-text: #f3f7ff;
+  --control-muted: #a1b1c7;
+  --control-cyan: #22e3ed;
+  --control-lime: #b9ff35;
+  --control-amber: #ffc247;
+  --control-font: 'Pixelify Sans', system-ui, sans-serif;
+}
+
+.control-app-links .control-app-link,
+.twin-page button,
+.twin-page .twin-back {
+  border: 1px solid #34556e;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #192b44, #0d182b);
+  box-shadow: inset 0 -2px #070e1a, 0 2px 0 #070e1a;
+  color: var(--control-text);
+  font-family: var(--control-font);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 120ms, background-color 120ms, color 120ms;
+}
+
+.control-app-links .control-app-link:hover,
+.twin-page button:hover:not(:disabled),
+.twin-page .twin-back:hover {
+  border-color: var(--control-cyan);
+  color: var(--control-cyan);
+}
+
+.control-app-links .control-app-link:focus-visible,
+.twin-page button:focus-visible,
+.twin-page .twin-back:focus-visible {
+  outline: 2px solid var(--control-lime);
+  outline-offset: -3px;
+}
+
+.control-app-links .control-app-link:first-child,
+.twin-page .twin-back {
+  border-color: #2c8091;
+  background: linear-gradient(180deg, #174554, #10293a);
+  color: var(--control-cyan);
+}
