@@ -1387,8 +1387,10 @@ main#main {
   gap: 4px;
 }
 
-.control-twin-link {
-  justify-self: start;
+.control-app-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
 #controlView > aside {
