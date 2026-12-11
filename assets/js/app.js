@@ -1160,7 +1160,17 @@ async function boot() {
         if (appName === 'control') {
           if (frame) { frame.hidden = true; frame.src = 'about:blank'; }
           if (nativeCard) nativeCard.hidden = false;
-          document.getElementById('physicalControlPanel')?.classList.remove('interchangeable-active');
+          const controlView = document.getElementById('controlView');
+          const host = document.getElementById('physicalControlPanel');
+          controlView?.classList.remove('has-interchangeable-control');
+          controlView?.style.removeProperty('height');
+          controlView?.style.removeProperty('min-height');
+          host?.classList.remove('interchangeable-active');
+          host?.style.removeProperty('display');
+          host?.style.removeProperty('position');
+          host?.style.removeProperty('height');
+          host?.style.removeProperty('min-height');
+          host?.style.removeProperty('overflow');
           document.querySelectorAll('.control-app-link').forEach(item => item.classList.toggle('is-active', item === link));
           return;
         }
@@ -1170,10 +1180,31 @@ async function boot() {
           if (isPoweredOn() || demoRunning) await shutdownGuestVehicle();
           nativeCard.hidden = true;
           frame.hidden = false;
-          document.getElementById('physicalControlPanel')?.classList.add('interchangeable-active');
+          const controlView = document.getElementById('controlView');
           const host = document.getElementById('physicalControlPanel');
-          if (host) { host.style.display = 'block'; host.style.position = 'relative'; host.style.overflow = 'hidden'; }
-          frame.style.cssText = 'display:block;position:absolute;inset:42px 0 0 0;width:100%;height:calc(100% - 42px);border:0;background:#0b1526;z-index:2;';
+          controlView?.classList.add('has-interchangeable-control');
+          host?.classList.add('interchangeable-active');
+          if (controlView) {
+            controlView.style.setProperty('height', '100%', 'important');
+            controlView.style.setProperty('min-height', '0', 'important');
+          }
+          if (host) {
+            host.style.setProperty('display', 'block', 'important');
+            host.style.setProperty('position', 'relative', 'important');
+            host.style.setProperty('height', '100%', 'important');
+            host.style.setProperty('min-height', '0', 'important');
+            host.style.setProperty('overflow', 'hidden', 'important');
+          }
+          frame.style.cssText = '';
+          frame.style.setProperty('display', 'block', 'important');
+          frame.style.setProperty('position', 'absolute', 'important');
+          frame.style.setProperty('inset', '42px 0 0 0', 'important');
+          frame.style.setProperty('width', '100%', 'important');
+          frame.style.setProperty('height', 'calc(100% - 42px)', 'important');
+          frame.style.setProperty('min-height', '0', 'important');
+          frame.style.setProperty('border', '0', 'important');
+          frame.style.setProperty('background', '#0b1526', 'important');
+          frame.style.setProperty('z-index', '2', 'important');
           frame.src = `${urls[appName]}?embedded=1`;
           document.querySelectorAll('.control-app-link').forEach(item => item.classList.toggle('is-active', item === link));
         }
