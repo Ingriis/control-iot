@@ -1143,6 +1143,16 @@ async function executeDemo() {
 async function boot() {
   showView('control');
   enableFloatingSwitcherDrag();
+  document.querySelectorAll('.control-app-link').forEach((link) => {
+    link.addEventListener('click', async (event) => {
+      if (!canUseControl() || !isPoweredOn() || demoRunning) return;
+      event.preventDefault();
+      const target = link.href;
+      setAction('Restableciendo unidad', 'Enviando DETENER y después APAGAR antes de cambiar de aplicación…');
+      await shutdownGuestVehicle();
+      window.location.assign(target);
+    });
+  });
   $('controlTab').addEventListener('click', () => showView('control'));
   $('monitorTab').addEventListener('click', () => showView('monitor'));
   $('adminTab')?.addEventListener('click', () => showView('admin'));
