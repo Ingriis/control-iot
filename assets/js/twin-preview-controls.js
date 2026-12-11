@@ -10,12 +10,12 @@ const motions = {
 };
 const liftSpeed = 17; // Milímetros por segundo en la vista preliminar.
 
-function accessoryIcon(THREE, root, symbol, x) {
+function soundIcon(THREE, root) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 128;
   const context = canvas.getContext('2d');
   context.fillStyle = '#0d182b';
-  context.strokeStyle = '#9bb8d0';
+  context.strokeStyle = '#55e7ff';
   context.lineWidth = 6;
   context.beginPath();
   context.arc(64, 64, 52, 0, Math.PI * 2);
@@ -25,29 +25,28 @@ function accessoryIcon(THREE, root, symbol, x) {
   context.font = 'bold 74px system-ui';
   context.textAlign = 'center';
   context.textBaseline = 'middle';
-  context.fillText(symbol, 64, 66);
+  context.fillText('♪', 64, 66);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, opacity: 0.5, depthTest: false, depthWrite: false, toneMapped: false }));
-  sprite.position.set(x, 77, -12);
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, color: 0x55e7ff, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+  sprite.position.set(0, 77, -12);
   sprite.scale.set(17, 17, 1);
   sprite.renderOrder = 2;
   root.add(sprite);
-  return { sprite, enabled: false, frame: 0 };
+  return sprite;
 }
 
 export function bindPreviewControls({ THREE, model, travel, render, camera, orbit }) {
   const height = document.getElementById('height');
   const activity = document.getElementById('activity');
   const resetCar = document.getElementById('reset-car');
-  const beam = new THREE.SpotLight(0xffdf91, 0, 0.26, 0.43, 0.65, 1.5);
-  beam.position.set(11, 53, 3);
+  const beam = new THREE.SpotLight(0xffdf91, 0.42, 0.26, 0.35, 0.55, 1.5);
+  beam.position.set(11, 53, 1.8);
   beam.target.position.set(11, 0, 135);
   model.root.add(beam, beam.target);
-  model.setLights(false);
-  const lights = accessoryIcon(THREE, model.root, '☀', -10);
-  const sound = accessoryIcon(THREE, model.root, '♪', 10);
+  model.setLights(true);
+  const sound = soundIcon(THREE, model.root);
   const cameraDelta = new THREE.Vector3();
   let forkHeight = 0;
   let frame = 0;
@@ -63,6 +62,7 @@ export function bindPreviewControls({ THREE, model, travel, render, camera, orbi
     cancelAnimationFrame(frame);
     frame = 0;
     activeName = undefined;
+    sound.scale.set(17, 17, 1);
     activity.textContent = message;
   }
 
@@ -107,38 +107,14 @@ export function bindPreviewControls({ THREE, model, travel, render, camera, orbi
           wheel.rotation.x += (distance - turn * track * 0.018 * dt) / (wheel.position.y / 1000);
         }
       }
+      const iconSize = 17 + 3 * Math.sin(Math.PI * Math.min(1, Math.max(0, (now - startedAt) / visualDuration)));
+      sound.scale.set(iconSize, iconSize, 1);
       render();
       if (now < deadline && (!lift || forkHeight !== target)) frame = requestAnimationFrame(step);
       else stop(lift && forkHeight === target ? limitLabel : undefined);
     }
 
     frame = requestAnimationFrame(step);
-  }
-
-  function setAccessory(name) {
-    const isLight = name === 'LUCES';
-    const icon = isLight ? lights : sound;
-    icon.enabled = !icon.enabled;
-    const { sprite } = icon;
-    sprite.material.color.setHex(icon.enabled ? (isLight ? 0xffcf67 : 0x55e7ff) : 0xa1b1c7);
-    sprite.material.opacity = icon.enabled ? 1 : 0.5;
-    if (isLight) {
-      model.setLights(icon.enabled);
-      beam.intensity = icon.enabled ? 0.14 : 0;
-    }
-    cancelAnimationFrame(icon.frame);
-    const label = isLight ? (icon.enabled ? 'Luces encendidas' : 'Luces apagadas') : (icon.enabled ? 'Sonido activo' : 'Sonido apagado');
-    if (activeName === undefined) activity.textContent = `${label} en el modelo · estimado por REST`;
-    const start = performance.now();
-    const pulse = now => {
-      const progress = Math.min(1, Math.max(0, (now - start) / 440));
-      const size = 17 + 5 * Math.sin(Math.PI * progress);
-      sprite.scale.set(size, size, 1);
-      render();
-      if (progress < 1) icon.frame = requestAnimationFrame(pulse);
-    };
-    render();
-    icon.frame = requestAnimationFrame(pulse);
   }
 
   resetCar.disabled = false;
@@ -157,7 +133,6 @@ export function bindPreviewControls({ THREE, model, travel, render, camera, orbi
     applyAcceptedMotion(name, duration) {
       if (Object.hasOwn(motions, name)) move(name, duration, 'REST');
     },
-    applyAcceptedAccessory: setAccessory,
     applyEvent(event, name) {
       if (name === 'DETENER') { stop(); render(); return true; }
       if (!Object.hasOwn(motions, name) || !Number.isInteger(event.duracion_ms) || event.duracion_ms <= 0 || event.duracion_ms > 10000) return false;

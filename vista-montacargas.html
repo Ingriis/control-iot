@@ -94,7 +94,7 @@
         <button data-command="RETROCEDER_DERECHA" aria-label="Retroceder a la derecha" disabled>↘</button>
       </div>
       <div class="twin-actions"><button data-command="SUBIR_HORQUILLAS" disabled>↑ Subir</button><button data-command="BAJAR_HORQUILLAS" disabled>↓ Bajar</button></div>
-      <div class="twin-actions"><button data-command="LUCES" disabled>Luces</button><button data-command="SONIDO" disabled>Sonido</button></div>
+      <p class="height control-sensor-readout">Luz encendida · Sonido activo</p>
       <p id="twin-command" class="control-sensor-readout" role="status">Esperando acceso a la unidad</p>
       <p class="height twin-hint">↑/↓ o W/S · Mantén ←/→ o A/D para combinar · R/F horquillas · Esc detiene</p>
       <span class="height control-sensor-readout">Elevación estimada <output id="height">0 mm</output></span>
@@ -104,8 +104,8 @@
   </div>
 </main>
 <script type="module">
-  import { bindPreviewControls } from './assets/js/twin-preview-controls.js?v=forks-accessories';
-  import { bindTwinDiagnostics } from './assets/js/twin-sync.js?v=forks-accessories';
+  import { bindPreviewControls } from './assets/js/twin-preview-controls.js?v=always-on';
+  import { bindTwinDiagnostics } from './assets/js/twin-sync.js?v=always-on';
 
   const view = document.getElementById('view');
   const status = document.getElementById('status');
