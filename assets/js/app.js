@@ -1160,6 +1160,7 @@ async function boot() {
         if (appName === 'control') {
           if (frame) { frame.hidden = true; frame.src = 'about:blank'; }
           if (nativeCard) nativeCard.hidden = false;
+          document.getElementById('physicalControlPanel')?.classList.remove('interchangeable-active');
           document.querySelectorAll('.control-app-link').forEach(item => item.classList.toggle('is-active', item === link));
           return;
         }
@@ -1169,6 +1170,7 @@ async function boot() {
           if (isPoweredOn() || demoRunning) await shutdownGuestVehicle();
           nativeCard.hidden = true;
           frame.hidden = false;
+          document.getElementById('physicalControlPanel')?.classList.add('interchangeable-active');
           frame.src = `${urls[appName]}?embedded=1`;
           document.querySelectorAll('.control-app-link').forEach(item => item.classList.toggle('is-active', item === link));
         }
