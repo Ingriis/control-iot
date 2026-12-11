@@ -218,7 +218,10 @@
       render();
     }).observe(view);
     const twin = bindPreviewControls({ THREE, model, travel: previewForkTravel, render, camera, orbit: controls });
+    const resetCamera = () => { controls.reset(); camera.position.add(model.root.position); controls.target.add(model.root.position); controls.update(); render(); };
+    const resetVehicle = () => { twin.stop('Vehículo restablecido'); model.root.position.set(0, 0, 0); model.root.rotation.set(0, 0, 0); for (const wheel of Object.values(model.wheels)) wheel.rotation.x = 0; model.setForkHeight(0); document.getElementById('height').value = '0 mm'; resetCamera(); };
     window.addEventListener('message', (event) => {
+      if (event.origin === location.origin && event.data?.type === 'control-iot-twin-reset') { event.data.target === 'camera' ? resetCamera() : resetVehicle(); return; }
       if (event.origin !== location.origin || event.data?.type !== 'control-iot-command') return;
       const name = event.data.command;
       if (name === 'DETENER') twin.stop('DETENER recibido desde CONTROL');
@@ -228,12 +231,7 @@
     bindTwinDiagnostics(twin);
     const reset = document.getElementById('reset');
     reset.disabled = false;
-    reset.addEventListener('click', () => {
-      controls.reset();
-      camera.position.add(model.root.position);
-      controls.target.add(model.root.position);
-      controls.update();
-    });
+    reset.addEventListener('click', resetCamera);
   } catch (error) {
     status.textContent = 'No se pudo abrir la vista 3D. Recarga la página y comprueba que el navegador permita WebGL.';
     console.error(error);

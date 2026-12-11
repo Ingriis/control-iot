@@ -1160,6 +1160,12 @@ async function boot() {
       window.location.assign(target);
     });
   });
+  document.querySelectorAll('[data-twin-action]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const frame = document.querySelector('.mini-twin-host iframe');
+      frame?.contentWindow?.postMessage({ type: 'control-iot-twin-reset', target: button.dataset.twinAction }, location.origin);
+    });
+  });
   $('controlTab').addEventListener('click', () => showView('control'));
   $('monitorTab').addEventListener('click', () => showView('monitor'));
   $('adminTab')?.addEventListener('click', () => showView('admin'));
