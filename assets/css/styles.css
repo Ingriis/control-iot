@@ -1372,6 +1372,12 @@ main#main {
   row-gap: 0 !important;
 }
 
+@media (min-width: 901px) {
+  #controlView.dashboard { flex-direction: row; flex-wrap: nowrap; align-items: stretch; column-gap: 12px; }
+  #controlView > #physicalControlPanel { height: 100%; }
+  #controlView > .mini-twin-host { height: 100%; }
+}
+
 #controlView > article {
   flex: 1 1 auto;
   min-height: 0;
