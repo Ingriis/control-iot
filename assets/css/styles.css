@@ -1381,6 +1381,16 @@ main#main {
   max-width: 100%;
 }
 
+#controlView > #physicalControlPanel {
+  display: grid !important;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 4px;
+}
+
+.control-twin-link {
+  justify-self: start;
+}
+
 #controlView > aside {
   display: none !important;
 }
