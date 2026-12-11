@@ -95,11 +95,11 @@ La [ficha comercial](https://articulo.mercadolibre.com.mx/MLM-4084893918-164-car
 
 Validar primero geometría, pivotes, ejes, pose inicial y límites con la unidad física. Las comprobaciones de movimiento y STOP con cliente WSS independiente quedan pendientes de confirmar que el hardware se encuentra desconectado. Para las pruebas físicas posteriores se requieren autorización docente, parada local y watchdog verificado.
 
-### DEMO y diagnóstico de la unidad 1
+### Visualización y diagnóstico de la unidad 1
 
-Abre **Gemelo digital** desde CONTROL. En DEMO puedes usar los botones, las flechas o `WASD` para conducir. Combina tracción con dirección para las diagonales. `R` y `F` suben y bajan las horquillas, y `Esc` detiene el movimiento. Los controles de luces y sonido arrancan activados y permiten cambiar su estado localmente. Gestos, giroscopio y voz se abren desde sus accesos en CONTROL.
+Abre **Gemelo digital** desde CONTROL. El visor muestra al inicio el estado de la API, WSS y RDS y se conecta al canal de la unidad 1. Gestos, giroscopio y voz se abren desde sus accesos en CONTROL.
 
-El diagnóstico del visor consulta REST en modo lectura y abre WSS para la unidad `1`. Suspende las entradas DEMO mientras escucha el canal. Solo proyecta eventos vigentes de comandos activos con duración explícita y respeta el límite local y DETENER. La pose se considera estimada. Al perder el canal se para la animación y hay que conectar manualmente. El `initial_state` y los registros manuales sin duración sirven como información de estado, sin iniciar animaciones. El visor carece de un control para enviar órdenes físicas.
+El visor consulta REST en modo lectura y abre WSS para la unidad `1`. Solo proyecta eventos vigentes de comandos activos con duración explícita y respeta el límite de la articulación y DETENER. La pose se considera estimada. Al perder el canal se para la animación y hay que conectar manualmente. El `initial_state` y los registros manuales sin duración sirven como información de estado. Las órdenes físicas se manejan en el panel principal de CONTROL o en las aplicaciones de entrada.
 
 La comprobación externa obtuvo HTTP 200 para salud, RDS, catálogo y estado. Un cliente WSS independiente recibió `initial_state` sin transmitir mensajes. Siguen pendientes las pruebas con hardware confirmado como desconectado, el contraste de cada movimiento y STOP con eventos reales y la verificación de voz con el servicio configurado, cámara y giroscopio en sus dispositivos.
 

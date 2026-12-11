@@ -29,33 +29,36 @@ export function createTwinEventFilter(vehicle, commands, connectedAt = Date.now(
 
 export function bindTwinDiagnostics(twin) {
   const connect = document.getElementById('twin-connect');
-  const disconnect = document.getElementById('twin-disconnect');
   const status = document.getElementById('twin-network');
   const eventLabel = document.getElementById('twin-event');
   const config = loadConfig();
   const api = createApi(config);
   let socket;
   let session = 0;
-  const badge = document.querySelector('.mode');
+
+  function service(name, label, state) {
+    const indicator = document.getElementById(`twin-${name}`);
+    indicator.textContent = label;
+    indicator.dataset.state = state;
+  }
 
   function close(message) {
     session += 1;
     socket?.stop();
     socket = undefined;
-    twin.setExternal(false);
-    badge.textContent = 'DEMO local';
-    connect.disabled = false;
-    disconnect.disabled = true;
+    twin.stop();
+    connect.hidden = false;
+    service('wss', 'Desconectado', 'error');
     status.textContent = message;
     eventLabel.textContent = 'Pose física sin verificar.';
   }
 
-  connect.addEventListener('click', async () => {
+  async function open() {
     const current = ++session;
-    twin.setExternal(true);
-    badge.textContent = 'WSS · Solo lectura';
-    connect.disabled = true;
-    disconnect.disabled = false;
+    connect.hidden = true;
+    service('api', 'Conectando…', 'pending');
+    service('wss', 'Conectando…', 'pending');
+    service('rds', 'Verificando…', 'pending');
     status.textContent = 'Consultando API y RDS…';
     eventLabel.textContent = '';
     const [health, database, commands, state] = await Promise.allSettled([
@@ -64,9 +67,10 @@ export function bindTwinDiagnostics(twin) {
     if (current !== session) return;
     const apiStatus = health.value?.status === 'available' ? 'disponible' : 'sin verificar';
     const dbStatus = database.value?.status === 'available' ? 'disponible' : 'sin verificar';
-    const summary = `API ${apiStatus} · RDS ${dbStatus}`;
+    service('api', apiStatus === 'disponible' ? 'Conectada' : 'Sin verificar', apiStatus === 'disponible' ? 'online' : 'error');
+    service('rds', dbStatus === 'disponible' ? 'Activo · conectado' : 'Sin verificar', dbStatus === 'disponible' ? 'online' : 'error');
     if (apiStatus !== 'disponible' || !Array.isArray(commands.value) || state.status !== 'fulfilled') {
-      close(`${summary} · Error al verificar el contrato. Vuelve a conectar manualmente.`);
+      close('No se pudo consultar el catálogo o el estado de la unidad.');
       return;
     }
     const stop = commands.value.find(command => command.nombre === 'DETENER' && Number(command.activo) === 1);
@@ -75,11 +79,12 @@ export function bindTwinDiagnostics(twin) {
     socket = new VehicleSocket(config.websocketUrl, connection => {
       if (current !== session) return;
       if (connection === 'reconnecting') {
-        close(`${summary} · WSS desconectado. Conecta manualmente.`);
+        close('Se perdió la conexión WSS.');
       } else if (connection === 'online') {
         validate = createTwinEventFilter(config.vehicleId, commands.value);
-        status.textContent = `${summary} · WSS abierto, solo lectura`;
-      } else status.textContent = `${summary} · Conectando WSS…`;
+        service('wss', 'online', 'online');
+        status.textContent = 'Esperando eventos de la unidad 1.';
+      }
     }, raw => {
       const received = performance.now();
       const event = validate?.(raw);
@@ -91,7 +96,8 @@ export function bindTwinDiagnostics(twin) {
       });
     });
     socket.start();
-  });
-  disconnect.addEventListener('click', () => close('WSS desconectado · API y RDS sin verificar.'));
+  }
+  connect.addEventListener('click', () => void open());
+  void open();
   window.addEventListener('pagehide', () => close('Diagnóstico desconectado.'));
 }
