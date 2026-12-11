@@ -41,6 +41,8 @@ export function bindPreviewControls({ THREE, model, travel, render, camera, orbi
   const height = document.getElementById('height');
   const activity = document.getElementById('activity');
   const resetCar = document.getElementById('reset-car');
+  const lightsButton = document.getElementById('twin-lights');
+  const soundButton = document.getElementById('twin-sound');
   const beam = new THREE.SpotLight(0xffdf91, 0.42, 0.26, 0.35, 0.55, 1.5);
   beam.position.set(11, 53, 1.8);
   beam.target.position.set(11, 0, 135);
@@ -107,7 +109,8 @@ export function bindPreviewControls({ THREE, model, travel, render, camera, orbi
           wheel.rotation.x += (distance - turn * track * 0.018 * dt) / (wheel.position.y / 1000);
         }
       }
-      const iconSize = 17 + 3 * Math.sin(Math.PI * Math.min(1, Math.max(0, (now - startedAt) / visualDuration)));
+      const iconSize = soundButton.getAttribute('aria-pressed') === 'true'
+        ? 17 + 3 * Math.sin(Math.PI * Math.min(1, Math.max(0, (now - startedAt) / visualDuration))) : 17;
       sound.scale.set(iconSize, iconSize, 1);
       render();
       if (now < deadline && (!lift || forkHeight !== target)) frame = requestAnimationFrame(step);
@@ -132,6 +135,22 @@ export function bindPreviewControls({ THREE, model, travel, render, camera, orbi
   return {
     applyAcceptedMotion(name, duration) {
       if (Object.hasOwn(motions, name)) move(name, duration, 'REST');
+    },
+    applyAcceptedAccessory(name) {
+      const isLight = name === 'LUCES';
+      const button = isLight ? lightsButton : soundButton;
+      const enabled = button.getAttribute('aria-pressed') !== 'true';
+      button.setAttribute('aria-pressed', String(enabled));
+      if (isLight) {
+        model.setLights(enabled);
+        beam.intensity = enabled ? 0.42 : 0;
+      } else {
+        sound.material.opacity = enabled ? 1 : 0.4;
+        sound.material.color.setHex(enabled ? 0x55e7ff : 0xa1b1c7);
+      }
+      const label = isLight ? (enabled ? 'Luces encendidas' : 'Luces apagadas') : (enabled ? 'Sonido activo' : 'Sonido apagado');
+      activity.textContent = `${label} en el modelo · estimado por REST`;
+      render();
     },
     applyEvent(event, name) {
       if (name === 'DETENER') { stop(); render(); return true; }

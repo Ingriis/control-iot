@@ -42,6 +42,8 @@
   #activity { min-height: 1.25em; color: var(--control-lime); font-size: 12px; }
   .twin-moves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
   .twin-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .twin-accessory::before { content: ''; display: inline-block; width: .38rem; height: .38rem; margin-right: .35rem; border-radius: 50%; background: #71818a; vertical-align: .1em; }
+  .twin-accessory[aria-pressed="true"]::before { background: var(--control-lime); box-shadow: 0 0 7px #b9ff3566; }
   .twin-page #twin-stop { background: linear-gradient(#a42c3b, #651f2c); border-color: #ff6672; }
   #status { margin: 12px; }
   @media (max-width: 680px) and (orientation: portrait) {
@@ -94,7 +96,10 @@
         <button data-command="RETROCEDER_DERECHA" aria-label="Retroceder a la derecha" disabled>↘</button>
       </div>
       <div class="twin-actions"><button data-command="SUBIR_HORQUILLAS" disabled>↑ Subir</button><button data-command="BAJAR_HORQUILLAS" disabled>↓ Bajar</button></div>
-      <p class="height control-sensor-readout">Luz encendida · Sonido activo</p>
+      <div class="twin-actions" aria-label="Accesorios">
+        <button id="twin-lights" class="twin-accessory" data-command="LUCES" type="button" aria-pressed="true" disabled>Luces</button>
+        <button id="twin-sound" class="twin-accessory" data-command="SONIDO" type="button" aria-pressed="true" disabled>Sonido</button>
+      </div>
       <p id="twin-command" class="control-sensor-readout" role="status">Esperando acceso a la unidad</p>
       <p class="height twin-hint">↑/↓ o W/S · Mantén ←/→ o A/D para combinar · R/F horquillas · Esc detiene</p>
       <span class="height control-sensor-readout">Elevación estimada <output id="height">0 mm</output></span>
@@ -104,8 +109,8 @@
   </div>
 </main>
 <script type="module">
-  import { bindPreviewControls } from './assets/js/twin-preview-controls.js?v=always-on';
-  import { bindTwinDiagnostics } from './assets/js/twin-sync.js?v=always-on';
+  import { bindPreviewControls } from './assets/js/twin-preview-controls.js?v=accessory-buttons';
+  import { bindTwinDiagnostics } from './assets/js/twin-sync.js?v=accessory-buttons';
 
   const view = document.getElementById('view');
   const status = document.getElementById('status');

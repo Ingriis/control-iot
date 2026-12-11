@@ -1,7 +1,7 @@
 import { createApi } from './api.js';
 import { loadConfig } from './config.js';
 import { VehicleSocket } from './websocket.js';
-import { bindTwinRestControl } from './twin-rest-control.js?v=always-on';
+import { bindTwinRestControl } from './twin-rest-control.js?v=accessory-buttons';
 
 export function createTwinEventFilter(vehicle, commands, connectedAt = Date.now()) {
   const catalog = new Map(commands.filter(command => Number(command.activo) === 1)
