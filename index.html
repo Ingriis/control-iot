@@ -45,10 +45,10 @@
         <section class="dashboard row g-3" id="controlView" aria-label="Controles del vehículo">
           <article class="col-lg-8 col-12" id="physicalControlPanel">
             <nav class="control-app-links" aria-label="Aplicaciones del montacargas">
-              <a class="btn btn-sm control-app-link" href="./vista-montacargas.html" aria-label="Gemelo digital de la unidad 1">Gemelo digital</a>
-              <a class="btn btn-sm control-app-link" href="https://ingriis.github.io/hand-gestures-iot/">Gestos</a>
-              <a class="btn btn-sm control-app-link" href="https://ingriis.github.io/Sensores-IoT/">Giroscopio</a>
-              <a class="btn btn-sm control-app-link" href="https://ingriis.github.io/Baymax-IoT/frontend/">Voz</a>
+              <a class="btn btn-sm control-app-link is-active" data-app="control" href="#controlView" aria-label="Control principal">CONTROL</a>
+              <a class="btn btn-sm control-app-link" data-app="gestos" href="https://ingriis.github.io/hand-gestures-iot/">Gestos</a>
+              <a class="btn btn-sm control-app-link" data-app="giroscopio" href="https://ingriis.github.io/Sensores-IoT/">Giroscopio</a>
+              <a class="btn btn-sm control-app-link" data-app="voz" href="https://ingriis.github.io/Baymax-IoT/frontend/">Voz</a>
             </nav>
             <div class="card control-card h-100">
               <div class="direction-console">
@@ -130,6 +130,7 @@
                 </div>
                 <span class="visually-hidden" aria-live="polite" id="forkJoystickStatus"></span>
               </div>
+              <iframe id="interchangeableControl" title="Control intercambiable" hidden></iframe>
               <div class="visually-hidden" aria-hidden="true" id="commandButtons"></div>
               <div class="demo-side-panel">
                 <section class="demo-control-panel" aria-label="Control de DEMO">

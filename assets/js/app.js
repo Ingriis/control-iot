@@ -1152,6 +1152,28 @@ async function boot() {
   enableFloatingSwitcherDrag();
   document.querySelectorAll('.control-app-link').forEach((link) => {
     link.addEventListener('click', async (event) => {
+      const appName = link.dataset.app;
+      if (appName) {
+        event.preventDefault();
+        const frame = document.getElementById('interchangeableControl');
+        const nativeCard = document.querySelector('#physicalControlPanel .control-card');
+        if (appName === 'control') {
+          if (frame) { frame.hidden = true; frame.src = 'about:blank'; }
+          if (nativeCard) nativeCard.hidden = false;
+          document.querySelectorAll('.control-app-link').forEach(item => item.classList.toggle('is-active', item === link));
+          return;
+        }
+        const urls = { gestos: link.href, giroscopio: link.href, voz: link.href };
+        if (frame && nativeCard) {
+          event.stopPropagation();
+          if (isPoweredOn() || demoRunning) await shutdownGuestVehicle();
+          nativeCard.hidden = true;
+          frame.hidden = false;
+          frame.src = `${urls[appName]}?embedded=1`;
+          document.querySelectorAll('.control-app-link').forEach(item => item.classList.toggle('is-active', item === link));
+        }
+        return;
+      }
       if (!canUseControl() || !isPoweredOn() || demoRunning) return;
       event.preventDefault();
       const target = link.href;
