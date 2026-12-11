@@ -900,6 +900,12 @@ function notifyEmbeddedTwin(name) {
   if (frame?.contentWindow) frame.contentWindow.postMessage({ type: 'control-iot-command', command: name }, location.origin);
 }
 
+const embeddedTwinCommands = new Set([
+  'AVANZAR', 'RETROCEDER', 'AVANZAR_IZQUIERDA', 'AVANZAR_DERECHA',
+  'RETROCEDER_IZQUIERDA', 'RETROCEDER_DERECHA', 'SUBIR_HORQUILLAS',
+  'BAJAR_HORQUILLAS', 'LUCES', 'SONIDO', 'DETENER',
+]);
+
 function applyHeldMovement() {
   const previous = heldDirection;
   const { state, reason } = buildControlState();
@@ -1150,6 +1156,13 @@ async function executeDemo() {
 async function boot() {
   showView('control');
   enableFloatingSwitcherDrag();
+  window.addEventListener('message', (event) => {
+    const frame = document.getElementById('interchangeableControl');
+    if (event.origin !== location.origin || event.source !== frame?.contentWindow) return;
+    if (event.data?.type !== 'control-iot-command') return;
+    const command = String(event.data.command || '').toUpperCase();
+    if (embeddedTwinCommands.has(command)) notifyEmbeddedTwin(command);
+  });
   document.querySelectorAll('.control-app-link').forEach((link) => {
     link.addEventListener('click', async (event) => {
       const appName = link.dataset.app;
