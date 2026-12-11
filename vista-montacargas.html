@@ -46,6 +46,10 @@
   .twin-accessory[aria-pressed="true"]::before { background: var(--control-lime); box-shadow: 0 0 7px #b9ff3566; }
   .twin-page #twin-stop { background: linear-gradient(#a42c3b, #651f2c); border-color: #ff6672; }
   #status { margin: 12px; }
+  /* El panel conserva solo la información operativa; los mensajes auxiliares no ocupan espacio. */
+  .panel #twin-event,
+  .panel .twin-hint,
+  .panel #activity { display: none; }
   @media (max-width: 680px) and (orientation: portrait) {
     .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
     .panel { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 9px; }
