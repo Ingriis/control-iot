@@ -723,6 +723,7 @@ async function sendCommand(command, { priorityStop = false } = {}) {
   $('driveIndicator').classList.toggle('active', command.nombre !== 'DETENER');
   try {
     await api.registerMovement(command.id_comando, controller.signal);
+    notifyEmbeddedTwin(command.nombre);
     if (sequence !== actionSequence) return false;
     setAction(`Aceptado por API · ${command.nombre}`, 'Respuesta HTTP exitosa. Esto no confirma movimiento físico.');
     showAlert('errorAlert', '');
@@ -882,6 +883,7 @@ function publishControlState(state) {
     .then(async () => {
       try {
         await api.registerMovement(Number(command.id_comando));
+        notifyEmbeddedTwin(commandName);
         return true;
       } catch (error) {
         setAction('Error al actualizar señales', error.message);
@@ -891,6 +893,11 @@ function publishControlState(state) {
     });
   controlStateQueue = request;
   return request;
+}
+
+function notifyEmbeddedTwin(name) {
+  const frame = document.querySelector('.mini-twin-host iframe');
+  if (frame?.contentWindow) frame.contentWindow.postMessage({ type: 'control-iot-command', command: name }, location.origin);
 }
 
 function applyHeldMovement() {

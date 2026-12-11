@@ -218,6 +218,13 @@
       render();
     }).observe(view);
     const twin = bindPreviewControls({ THREE, model, travel: previewForkTravel, render, camera, orbit: controls });
+    window.addEventListener('message', (event) => {
+      if (event.origin !== location.origin || event.data?.type !== 'control-iot-command') return;
+      const name = event.data.command;
+      if (name === 'DETENER') twin.stop('DETENER recibido desde CONTROL');
+      else if (name === 'LUCES' || name === 'SONIDO') twin.applyAcceptedAccessory(name);
+      else twin.applyAcceptedMotion(name, 650);
+    });
     bindTwinDiagnostics(twin);
     const reset = document.getElementById('reset');
     reset.disabled = false;
