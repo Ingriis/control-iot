@@ -81,6 +81,13 @@
     button { min-height: 30px; font-size: 11px; }
     .view-hint { display: none; }
   }
+  body.embedded { background: #0b1526; }
+  body.embedded main { width: 100%; height: 100vh; padding: 0; display: block; }
+  body.embedded header,
+  body.embedded .control-service-strip,
+  body.embedded .panel { display: none; }
+  body.embedded .layout, body.embedded .studio, body.embedded #view { width: 100%; height: 100%; border: 0; border-radius: 0; }
+  body.embedded .toolbar, body.embedded .view-hint { display: none; }
 </style>
 <link rel="stylesheet" href="./assets/css/control-theme.css?v=3">
 <script type="importmap">
@@ -129,6 +136,7 @@
   </div>
 </main>
 <script type="module">
+  if (new URLSearchParams(location.search).has('embed')) document.body.classList.add('embedded');
   import { bindPreviewControls } from './assets/js/twin-preview-controls.js?v=rest-movements-20261210';
   import { bindTwinDiagnostics } from './assets/js/twin-sync.js?v=rest-movements-20261210';
 

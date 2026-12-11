@@ -43,7 +43,7 @@
              MÓDULO 1: CONTROL (4.1)
              =================================================================== -->
         <section class="dashboard row g-3" id="controlView" aria-label="Controles del vehículo">
-          <article class="col-12" id="physicalControlPanel">
+          <article class="col-lg-8 col-12" id="physicalControlPanel">
             <nav class="control-app-links" aria-label="Aplicaciones del montacargas">
               <a class="btn btn-sm control-app-link" href="./vista-montacargas.html" aria-label="Gemelo digital de la unidad 1">Gemelo digital</a>
               <a class="btn btn-sm control-app-link" href="https://ingriis.github.io/hand-gestures-iot/">Gestos</a>
@@ -148,6 +148,12 @@
                   <ol id="demoMovementList"><li class="demo-progress-empty">Selecciona y ejecuta una DEMO para ver sus movimientos.</li></ol>
                 </section>
               </div>
+            </div>
+          </article>
+          <article class="col-lg-4 col-12 mini-twin-host" aria-label="Gemelo digital en vivo">
+            <div class="mini-twin-card">
+              <div class="mini-twin-title"><span>GEMELO DIGITAL</span><small>WSS · Unidad 1</small></div>
+              <iframe title="Gemelo digital del montacargas" src="./vista-montacargas.html?embed=1" loading="eager"></iframe>
             </div>
           </article>
           <div class="visually-hidden" aria-hidden="true">
