@@ -71,7 +71,7 @@ export function createTwinRestControl(api, onChange, preview = {}) {
         if (movement) {
           timer = setTimeout(() => stop(), lease);
           preview.applyAcceptedMotion?.(movement, lease);
-        } else if (name === 'LUCES' || name === 'SONIDO') preview.applyAcceptedAccessory?.(name);
+        }
       }
       return true;
     } catch {
@@ -101,6 +101,7 @@ export function createTwinRestControl(api, onChange, preview = {}) {
     },
     send,
     stop,
+    isLocalMovement: name => movement === name,
   };
 }
 

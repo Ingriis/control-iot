@@ -1,6 +1,8 @@
 const motions = {
   AVANZAR: [1, 0, 0, 'Avanzando'],
   RETROCEDER: [-1, 0, 0, 'Retrocediendo'],
+  GIRAR_IZQUIERDA: [0, 1, 0, 'Girando a la izquierda'],
+  GIRAR_DERECHA: [0, -1, 0, 'Girando a la derecha'],
   AVANZAR_IZQUIERDA: [1, 1, 0, 'Avanzando a la izquierda'],
   AVANZAR_DERECHA: [1, -1, 0, 'Avanzando a la derecha'],
   RETROCEDER_IZQUIERDA: [-1, 1, 0, 'Retrocediendo a la izquierda'],
@@ -9,6 +11,7 @@ const motions = {
   BAJAR_HORQUILLAS: [0, 0, -1, 'Bajando las horquillas'],
 };
 const liftSpeed = 17; // Milímetros por segundo en la vista preliminar.
+const manualPreviewMs = 600;
 
 function soundIcon(THREE, root) {
   const canvas = document.createElement('canvas');
@@ -132,32 +135,39 @@ export function bindPreviewControls({ THREE, model, travel, render, camera, orbi
   });
 
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+  function applyAccessory(name) {
+    const isLight = name === 'LUCES';
+    const button = isLight ? lightsButton : soundButton;
+    const enabled = button.getAttribute('aria-pressed') !== 'true';
+    button.setAttribute('aria-pressed', String(enabled));
+    if (isLight) {
+      model.setLights(enabled);
+      beam.intensity = enabled ? 0.42 : 0;
+    } else {
+      sound.material.opacity = enabled ? 1 : 0.4;
+      sound.material.color.setHex(enabled ? 0x55e7ff : 0xa1b1c7);
+    }
+    const label = isLight ? (enabled ? 'Luces encendidas' : 'Luces apagadas') : (enabled ? 'Sonido activo' : 'Sonido apagado');
+    activity.textContent = `${label} en el modelo · estimado por WSS`;
+    render();
+  }
+
   return {
     applyAcceptedMotion(name, duration) {
       if (Object.hasOwn(motions, name)) move(name, duration, 'REST');
     },
-    applyAcceptedAccessory(name) {
-      const isLight = name === 'LUCES';
-      const button = isLight ? lightsButton : soundButton;
-      const enabled = button.getAttribute('aria-pressed') !== 'true';
-      button.setAttribute('aria-pressed', String(enabled));
-      if (isLight) {
-        model.setLights(enabled);
-        beam.intensity = enabled ? 0.42 : 0;
-      } else {
-        sound.material.opacity = enabled ? 1 : 0.4;
-        sound.material.color.setHex(enabled ? 0x55e7ff : 0xa1b1c7);
-      }
-      const label = isLight ? (enabled ? 'Luces encendidas' : 'Luces apagadas') : (enabled ? 'Sonido activo' : 'Sonido apagado');
-      activity.textContent = `${label} en el modelo · estimado por REST`;
-      render();
-    },
     applyEvent(event, name) {
       if (name === 'DETENER') { stop(); render(); return true; }
-      if (!Object.hasOwn(motions, name) || !Number.isInteger(event.duracion_ms) || event.duracion_ms <= 0 || event.duracion_ms > 10000) return false;
-      const remaining = event.duracion_ms - Math.max(0, Date.now() - Date.parse(event.timestamp));
+      if (name === 'LUCES' || name === 'SONIDO') { applyAccessory(name); return true; }
+      if (!Object.hasOwn(motions, name)) return false;
+      const manualPreview = event.origin === 'MANUAL' && event.duracion_ms == null;
+      const duration = manualPreview ? manualPreviewMs : event.duracion_ms;
+      if (!Number.isInteger(duration) || duration <= 0 || duration > 10000) return false;
+      const timestamp = Date.parse(event.timestamp);
+      if (!Number.isFinite(timestamp)) return false;
+      const remaining = manualPreview ? duration : duration - Math.max(0, Date.now() - timestamp);
       if (remaining <= 0) return false;
-      move(name, remaining, 'WSS');
+      move(name, remaining, manualPreview ? 'WSS (duración aproximada)' : 'WSS');
       return true;
     },
     stop,

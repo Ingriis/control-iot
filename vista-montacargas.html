@@ -137,8 +137,8 @@
 </main>
 <script type="module">
   if (new URLSearchParams(location.search).has('embed')) document.body.classList.add('embedded');
-  import { bindPreviewControls } from './assets/js/twin-preview-controls.js?v=rest-movements-20261210';
-  import { bindTwinDiagnostics } from './assets/js/twin-sync.js?v=rest-movements-20261210';
+  import { bindPreviewControls } from './assets/js/twin-preview-controls.js?v=manual-wss-2';
+  import { bindTwinDiagnostics } from './assets/js/twin-sync.js?v=manual-wss-2';
 
   const view = document.getElementById('view');
   const status = document.getElementById('status');
@@ -225,8 +225,7 @@
       if (event.origin !== location.origin || event.data?.type !== 'control-iot-command') return;
       const name = event.data.command;
       if (name === 'DETENER') twin.stop('DETENER recibido desde CONTROL');
-      else if (name === 'LUCES' || name === 'SONIDO') twin.applyAcceptedAccessory(name);
-      else twin.applyAcceptedMotion(name, 650);
+      else if (name !== 'LUCES' && name !== 'SONIDO') twin.applyAcceptedMotion(name, 650);
     });
     bindTwinDiagnostics(twin);
     const reset = document.getElementById('reset');

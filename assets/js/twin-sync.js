@@ -1,7 +1,7 @@
 import { createApi } from './api.js';
 import { loadConfig } from './config.js';
 import { VehicleSocket } from './websocket.js';
-import { bindTwinRestControl } from './twin-rest-control.js?v=rest-movements-20261210';
+import { bindTwinRestControl } from './twin-rest-control.js?v=manual-wss-2';
 
 export function createTwinEventFilter(vehicle, commands, connectedAt = Date.now()) {
   const catalog = new Map(commands.filter(command => Number(command.activo) === 1)
@@ -109,8 +109,13 @@ export function bindTwinDiagnostics(twin) {
       if (!event) return;
       requestAnimationFrame(() => {
         if (current !== session) return;
-        const applied = twin.applyEvent(event, names.get(Number(event.id_comando)));
-        eventLabel.textContent = `Registro WSS: ${event.comando || event.codigo} · ${Math.round(performance.now() - received)} ms hasta procesar · ${applied ? 'Evento visualizado' : 'Registro sin duración de movimiento'} · Pose física sin verificar.`;
+        const name = names.get(Number(event.id_comando));
+        const manualPreview = event.origin === 'MANUAL' && event.duracion_ms == null
+          && !['DETENER', 'LUCES', 'SONIDO'].includes(name);
+        let result = 'Registro sin animación';
+        if (manualPreview && control.isLocalMovement(name)) result = 'Orden del visor registrada';
+        else if (twin.applyEvent(event, name)) result = manualPreview ? 'Animación con duración estimada' : 'Evento visualizado';
+        eventLabel.textContent = `Registro WSS: ${event.comando || event.codigo} · ${Math.round(performance.now() - received)} ms hasta procesar · ${result} · Pose física sin verificar.`;
       });
     });
     socket.start();
